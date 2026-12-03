@@ -80,7 +80,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           {/* media */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <div className="relative aspect-square overflow-hidden rounded-[36px] bg-[radial-gradient(circle_at_50%_35%,#fbf8f1,#e7dfca)]" data-lenis-prevent={mode === "3d" ? true : undefined}>
+            <div className="relative aspect-square overflow-hidden rounded-[36px] bg-[radial-gradient(circle_at_50%_35%,#fffaf0,#fde7b0_60%,#f6d58f)]" data-lenis-prevent={mode === "3d" ? true : undefined}>
               <AnimatePresence mode="wait">
                 {mode === "photo" ? (
                   <motion.div key="photo" className="absolute inset-0" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>

@@ -7,29 +7,31 @@
   --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  /* Pure Harvest palette */
-  --color-forest-950: #0b1710;
-  --color-forest-900: #10211a;
-  --color-forest-800: #173024;
-  --color-forest-700: #1f4030;
-  --color-forest-600: #2c5a3f;
-  --color-sage-500: #7f9c7b;
-  --color-sage-400: #9db598;
-  --color-sage-300: #bfd0b7;
-  --color-sage-200: #dce6d5;
-  --color-sage-100: #ecf1e7;
-  --color-cream-50: #fbf8f1;
-  --color-cream-100: #f5efe2;
-  --color-cream-200: #ece3cf;
-  --color-cream-300: #dfd2b6;
-  --color-earth-700: #5b412b;
-  --color-earth-600: #7a5a3c;
-  --color-earth-500: #9a7650;
-  --color-gold-500: #c9a24a;
-  --color-gold-400: #d9b867;
-  --color-gold-300: #e9d39b;
-  --color-ink: #13201a;
-  --color-muted: #5d6c62;
+  /* Pure Harvest palette: "Organic Biophilic" (rich emerald, ghee gold, fresh leaf, wheat cream, terracotta earth) */
+  --color-forest-950: #072a1a;
+  --color-forest-900: #0d3a24;
+  --color-forest-800: #12492d;
+  --color-forest-700: #1a5e3a;
+  --color-forest-600: #23774a;
+  --color-sage-500: #5f9a4e;
+  --color-sage-400: #86bd72;
+  --color-sage-300: #b5dca3;
+  --color-sage-200: #d9efcc;
+  --color-sage-100: #eef8e7;
+  --color-cream-50: #fffaf0;
+  --color-cream-100: #fdf0d8;
+  --color-cream-200: #f9e2b8;
+  --color-cream-300: #f1cf8f;
+  --color-earth-700: #8c3b1c;
+  --color-earth-600: #b5532a;
+  --color-earth-500: #d9733d;
+  --color-earth-100: #fde8da;
+  --color-gold-500: #e3a21a;
+  --color-gold-400: #f4bf3f;
+  --color-gold-300: #fad97f;
+  --color-gold-100: #fff3cc;
+  --color-ink: #0f2418;
+  --color-muted: #556a5c;
 
   /* shadcn-style aliases used by 21st.dev components */
   --color-background: var(--color-cream-50);
@@ -137,7 +139,7 @@
     transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease-out-expo);
   }
   .btn-primary { background: var(--color-forest-800); color: var(--color-cream-50); }
-  .btn-primary:hover { background: var(--color-forest-700); box-shadow: 0 14px 40px -12px rgb(16 33 26 / 0.55); }
+  .btn-primary:hover { background: var(--color-forest-700); box-shadow: 0 14px 40px -12px rgb(13 58 36 / 0.5); }
   .btn-gold { background: var(--color-gold-400); color: var(--color-forest-950); }
   .btn-gold:hover { background: var(--color-gold-300); }
   .btn-ghost { border: 1px solid currentColor; }

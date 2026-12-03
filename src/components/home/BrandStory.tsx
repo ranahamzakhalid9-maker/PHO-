@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function Marquee() {
   return (
-    <section aria-label="Pure Harvest promises" className="relative z-10 overflow-hidden bg-forest-900 py-6 text-cream-100 md:py-8">
+    <section aria-label="Pure Harvest promises" className="relative z-10 overflow-hidden bg-gradient-to-r from-forest-800 via-forest-600 to-forest-800 py-6 text-gold-300 md:py-8">
       <ScrollVelocity
         texts={["Chakki Fresh  ✺  Stone-Ground  ✺  Zero Preservatives  ✺  Pure Desi Ghee  ✺  ", "Islamabad & Rawalpindi  ✺  Cash on Delivery  ✺  Small-Batch Milling  ✺  "]}
         velocity={45}
@@ -45,7 +45,9 @@ export function BrandStory() {
   );
 
   return (
-    <section ref={root} className="relative overflow-hidden py-24 md:py-40" aria-labelledby="story-title">
+    <section ref={root} className="relative isolate overflow-hidden bg-gradient-to-b from-cream-50 via-sage-100 to-cream-50 py-24 md:py-40" aria-labelledby="story-title">
+      <div className="pointer-events-none absolute -z-10 rounded-full blur-3xl -right-32 top-10 size-[420px] bg-gold-300/40" />
+      <div className="pointer-events-none absolute -z-10 rounded-full blur-3xl -left-40 bottom-0 size-[380px] bg-sage-300/50" />
       <div className="container-x">
         <p className="eyebrow mb-8 text-sage-500" id="story-title">Our Sourcing Promise — Est. Islamabad</p>
         <ScrollReveal

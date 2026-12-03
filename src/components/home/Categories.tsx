@@ -9,7 +9,9 @@ import { SectionHeading } from "./SectionHeading";
 export function Categories() {
   const { categories, products } = useStore();
   return (
-    <section className="bg-cream-100 py-24 md:py-36" aria-labelledby="cat-title">
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-gold-100 via-cream-100 to-earth-100 py-24 md:py-36" aria-labelledby="cat-title">
+      <div className="pointer-events-none absolute -z-10 rounded-full blur-3xl -left-24 -top-24 size-[360px] bg-gold-300/50" />
+      <div className="pointer-events-none absolute -z-10 rounded-full blur-3xl -bottom-32 right-0 size-[420px] bg-earth-500/20" />
       <div className="container-x">
         <SectionHeading id="cat-title" eyebrow="Curated Harvest" title="Browse by Category" kicker={`${categories.length} collections · ${products.length} products`} />
         <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">

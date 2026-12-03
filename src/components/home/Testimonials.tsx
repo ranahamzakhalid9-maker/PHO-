@@ -20,10 +20,10 @@ export function Testimonials() {
   }, [paused, reduced, n]);
 
   return (
-    <section className="bg-sage-100 py-24 md:py-36" aria-labelledby="t-title" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <section className="relative overflow-hidden bg-gradient-to-br from-sage-100 via-sage-200/60 to-gold-100 py-24 md:py-36" aria-labelledby="t-title" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <p className="eyebrow flex items-center gap-3 text-sage-500"><span className="h-px w-8 bg-sage-500" />Customer Feedback</p>
+          <p className="eyebrow inline-flex items-center gap-2.5 rounded-full bg-white/70 px-3.5 py-1.5 text-forest-700 ring-1 ring-sage-300"><span className="size-1.5 rounded-full bg-sage-500" />Customer Feedback</p>
           <h2 id="t-title" className="mt-5 font-display text-5xl leading-[0.95] md:text-6xl">What Our Customers Say</h2>
           <p className="mt-5 max-w-xs text-sm text-muted">Experiences shared by homes across Islamabad and Rawalpindi.</p>
           <div className="mt-10 flex items-center gap-3">

@@ -13,9 +13,9 @@ import { useAddToCart } from "@/components/shop/useAddToCart";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const SIGNATURE = [
-  { slug: "stone-grounded-wheat-flour", tone: "#1f4030", accent: "#d9b867", line: "Slow stone. Living grain." },
-  { slug: "premium-multigrain-flour", tone: "#4a3523", accent: "#e9d39b", line: "Five grains. One roti." },
-  { slug: "premium-desi-ghee", tone: "#2e2a14", accent: "#f3d27a", line: "Liquid gold, the bilona way." },
+  { slug: "stone-grounded-wheat-flour", tone: "#145c36", accent: "#f4bf3f", line: "Slow stone. Living grain." },
+  { slug: "premium-multigrain-flour", tone: "#8c3b1c", accent: "#fad97f", line: "Five grains. One roti." },
+  { slug: "premium-desi-ghee", tone: "#7a5200", accent: "#ffe08a", line: "Liquid gold, the bilona way." },
 ];
 
 export function Signature() {

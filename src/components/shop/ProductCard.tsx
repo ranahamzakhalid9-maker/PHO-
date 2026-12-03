@@ -48,7 +48,7 @@ export function ProductCard({ product: p, onQuickView, index = 0, priority = fal
           mx.set(0.5);
           my.set(0.5);
         }}
-        className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-cream-100"
+        className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-cream-100 shadow-[0_18px_40px_-28px_rgba(13,58,36,0.55)] ring-1 ring-forest-900/5 transition-shadow duration-500 group-hover:shadow-[0_28px_60px_-24px_rgba(227,162,26,0.65)] group-hover:ring-gold-400/60"
       >
         <Link href={`/shop/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <Image

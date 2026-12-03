@@ -53,8 +53,8 @@ export function WhyUs() {
   ];
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-forest-950 py-24 text-cream-50 md:py-36" aria-labelledby="why-title">
-      <div className="pointer-events-none absolute -left-40 top-20 size-[520px] rounded-full bg-forest-700/40 blur-[140px]" />
+    <section ref={root} className="relative overflow-hidden bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 py-24 text-cream-50 md:py-36" aria-labelledby="why-title">
+      <div className="pointer-events-none absolute -left-40 top-20 size-[520px] rounded-full bg-sage-500/30 blur-[140px]" />
       <div className="container-x relative">
         <SectionHeading id="why-title" light eyebrow="Why Families Trust Pure Harvest" title="Honest food, milled with patience." kicker="We started with a simple mission: bringing authentic, unadulterated staple food back to Pakistani dining tables." />
 
@@ -75,7 +75,7 @@ export function WhyUs() {
 
         <dl className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-[28px] border border-white/10 bg-white/10 md:grid-cols-4">
           {facts.map((f) => (
-            <div key={f.label} className="bg-forest-950 p-6 md:p-8">
+            <div key={f.label} className="bg-forest-900 p-6 md:p-8">
               <dt className="order-2 mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-cream-50/55">{f.label}</dt>
               <dd className="font-display text-6xl text-gold-300 md:text-7xl"><Counter to={f.n} suffix={f.s} /></dd>
             </div>

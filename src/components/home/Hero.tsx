@@ -85,8 +85,8 @@ export function Hero() {
     <section ref={section} className="relative h-[100svh] md:h-[230vh]" aria-labelledby="hero-title">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {/* layered environment */}
-        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_15%,#fbf8f1_0%,#f1ead8_45%,#d9e3d1_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-sage-300/60 to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_70%_10%,#fff6de_0%,#fde7b0_35%,#e3efc9_70%,#b9dca4_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-sage-300/70 via-sage-200/30 to-transparent" />
         <div className="grain absolute inset-0 overflow-hidden" />
         <div
           data-hero-bgword
@@ -117,7 +117,7 @@ export function Hero() {
               trigger="load"
               textAlign="left"
               hoverEffect="lift"
-              accentColor="#c9a24a"
+              accentColor="#e3a21a"
             />
             <span id="hero-title" className="sr-only">{content.heroTitle} — Premium Organic Food & Natural Products</span>
           </div>
