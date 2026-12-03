@@ -1,10 +1,12 @@
 @import "@fontsource-variable/fraunces/full.css";
 @import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource-variable/manrope/index.css";
+@import "@fontsource/dancing-script/latin-700.css";
 @import "tailwindcss";
 
 @theme {
   --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+  --font-script: "Dancing Script", "Brush Script MT", cursive;
   --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   /* Pure Harvest palette: "Organic Biophilic" (rich emerald, ghee gold, fresh leaf, wheat cream, terracotta earth) */

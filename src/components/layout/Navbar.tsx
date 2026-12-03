@@ -3,7 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Heart, Search, ShoppingBag, Truck, Menu } from "lucide-react";
+import { Heart, Search, ShoppingBag, Truck, Menu, Leaf, Headset } from "lucide-react";
+import { useStore } from "@/components/providers/StoreProvider";
 import { Logo } from "./Logo";
 import { Barkat } from "./Barkat";
 import { useCart } from "@/store/cart";
@@ -18,6 +19,7 @@ export const NAV = [
   { label: "Shop", href: "/shop" },
   { label: "Categories", href: "/categories" },
   { label: "Our Story", href: "/about" },
+  { label: "Reviews", href: "/#reviews" },
   { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ];
@@ -55,6 +57,7 @@ export function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
+  const { content } = useStore();
 
   const dark = false;
 
@@ -87,8 +90,29 @@ export function Navbar() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: hidden ? -110 : 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4"
+        className="fixed inset-x-0 top-0 z-50"
       >
+        {/* top announcement bar */}
+        <motion.div
+          initial={false}
+          animate={{ height: scrolled ? 0 : "auto", opacity: scrolled ? 0 : 1 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="overflow-hidden bg-forest-900 text-cream-50"
+        >
+          <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2 text-[11px] font-semibold md:px-6 md:text-[13px]">
+            <p className="flex min-w-0 items-center gap-2">
+              <Leaf className="size-3.5 shrink-0 text-sage-400" />
+              <span className="truncate">{content.announcement}</span>
+              <span className="mx-2 hidden h-4 w-px bg-white/25 lg:block" />
+              <span className="hidden items-center gap-2 lg:flex"><Leaf className="size-3.5 text-sage-400" />Pure · Natural · Healthy</span>
+            </p>
+            <div className="hidden shrink-0 items-center gap-5 sm:flex">
+              <Link href="/track" className="flex items-center gap-1.5 hover:text-gold-300"><Truck className="size-4" />Track Order</Link>
+              <Link href="/contact" className="flex items-center gap-1.5 hover:text-gold-300"><Headset className="size-4" />Contact Us</Link>
+            </div>
+          </div>
+        </motion.div>
+        <div className="px-3 pt-3 md:px-6 md:pt-4">
         <nav
           aria-label="Main"
           className={cn(
@@ -136,6 +160,7 @@ export function Navbar() {
             </button>
           </div>
         </nav>
+        </div>
       </motion.header>
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
