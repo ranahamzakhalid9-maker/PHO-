@@ -1,5 +1,5 @@
 "use client";
-// Same Firebase project as the legacy storefront + CRM (pureharvest-online-store).
+// Firebase project for the new storefront (pho-840f1). The legacy site + CRM use pureharvest-online-store.
 // Firebase *web* config is public by design (it already ships in the legacy bundle);
 // access control is enforced by Firestore/Storage security rules — see firestore.rules.
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
@@ -9,12 +9,12 @@ import { getStorage, connectStorageEmulator, type FirebaseStorage } from "fireba
 import { connectAuthEmulator } from "firebase/auth";
 
 const config = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyAaMDg2P16bFJ2989yRGYG0CfI3992znKA",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "pureharvest-online-store.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "pureharvest-online-store",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "pureharvest-online-store.firebasestorage.app",
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "1046672974053",
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:1046672974053:web:90ca97216c28fdb84e340c",
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyBsmtU8-siOAjANyhK80Lyet4pcmp4_zo8",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "pho-840f1.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "pho-840f1",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "pho-840f1.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "373328754639",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:373328754639:web:88d2dfb7754f219162c4ba",
 };
 
 const USE_EMULATOR = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true";

@@ -15,6 +15,9 @@ The products, descriptions, prices, variants, delivery fees (Standard Rs 150, Ex
 ## 2. What the old site used
 The old site was a Vite/React single-page app. Its catalog was hard-coded in the JavaScript bundle. Firebase project `pureharvest-online-store` holds the Firestore `orders` collection (document ID = order ID without `#`). Order notifications went to n8n webhooks. The CRM app `pure-harvest-managment.vercel.app` reads `orders`.
 
+## 2b. Firebase project
+The new storefront uses Firebase project **`pho-840f1`**. The legacy site and the CRM (`pure-harvest-managment`) still use `pureharvest-online-store`, so **the CRM will not see orders placed on the new site** until it is pointed at `pho-840f1` too (or the storefront is switched back via the `NEXT_PUBLIC_FIREBASE_*` env vars).
+
 ## 3. Data plan: nothing is overwritten
 - **Your Firestore `products` collection belongs to the management app (inventory: SKU, stock, purchase price).** The storefront never reads or writes it. The shop catalog lives in its own collections: `storeProducts`, `storeCategories`, `storeCoupons` and `storeSettings`.
 - The new site **does not write to your database automatically**. If those store collections are empty, the store shows the built-in original catalog.
