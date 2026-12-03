@@ -101,7 +101,7 @@ export function Barkat() {
   let trip: React.ReactNode = null;
   if (job?.from && typeof document !== "undefined") {
     const { home } = job;
-    const w = home.width * 1.35, h = home.height * 1.35; // a bit bigger while walking so he is easy to see
+    const w = home.width * 2.1, h = home.height * 2.1; // a bit bigger while walking so he is easy to see
     const hx = home.left + home.width / 2 - w / 2, hy = home.bottom - h;
     const sx = Math.min(Math.max(job.from.x - w / 2, 8), window.innerWidth - w - 8);
     const sy = Math.min(Math.max(job.from.y - h, 8), window.innerHeight - h - 8);
@@ -125,7 +125,7 @@ export function Barkat() {
         </motion.div>
         {/* the product: picked up at the button, held overhead, dropped into the basket */}
         <motion.span
-          className="absolute left-1/2 top-0 -ml-4 size-8 overflow-hidden rounded-md border-2 border-white bg-cream-100 shadow-lg"
+          className="absolute left-1/2 top-0 -ml-6 size-12 overflow-hidden rounded-md border-2 border-white bg-cream-100 shadow-lg"
           initial={{ opacity: 0 }}
           animate={{
             opacity: [0, 0, 1, 1, 1, 0],
