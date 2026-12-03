@@ -201,3 +201,7 @@ html.lenis, html.lenis body { height: auto; }
   }
   .grain::after { animation: none; }
 }
+
+/* while the cinematic story intro plays, the site chrome steps aside */
+[data-story-hide] { transition: opacity 0.5s ease, visibility 0.5s; }
+html[data-story="on"] [data-story-hide] { opacity: 0 !important; visibility: hidden; pointer-events: none; }
