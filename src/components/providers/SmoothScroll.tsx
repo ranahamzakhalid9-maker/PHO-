@@ -6,6 +6,9 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
+// Phones show/hide the address bar while scrolling, which resizes the viewport.
+// Without this, every resize re-measures the scroll animations and the page visibly jumps.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 let lenisInstance: Lenis | null = null;
 export const getLenis = () => lenisInstance;
@@ -15,7 +18,9 @@ export function SmoothScroll() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || pathname.startsWith("/admin")) return;
+    // Phones and tablets keep their own native scrolling (smoothest and most stable on touch screens).
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (reduced || touch || pathname.startsWith("/admin")) return;
     const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.95 });
     lenisInstance = lenis;
     lenis.on("scroll", ScrollTrigger.update);

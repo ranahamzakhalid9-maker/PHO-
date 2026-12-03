@@ -79,7 +79,7 @@ export function Navbar() {
 
   if (pathname.startsWith("/admin")) return null;
 
-  const iconBtn = "relative grid size-11 place-items-center rounded-full transition-colors hover:bg-forest-900/[0.06]";
+  const iconBtn = "relative grid size-10 sm:size-11 place-items-center rounded-full transition-colors hover:bg-forest-900/[0.06]";
 
   return (
     <>
@@ -92,7 +92,7 @@ export function Navbar() {
         <nav
           aria-label="Main"
           className={cn(
-            "mx-auto flex h-16 max-w-[1320px] items-center justify-between rounded-full pl-4 pr-2 transition-all duration-500 md:h-[68px] md:pl-5",
+            "mx-auto flex h-16 max-w-[1320px] items-center justify-between rounded-full pl-3 pr-1.5 transition-all duration-500 sm:pl-4 sm:pr-2 md:h-[68px] md:pl-5",
             scrolled || pathname !== "/" ? "border border-forest-900/10 bg-cream-50/80 shadow-[0_10px_40px_-18px_rgba(16,33,26,0.35)] backdrop-blur-xl" : "bg-transparent",
           )}
         >
@@ -104,7 +104,7 @@ export function Navbar() {
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-0.5 text-forest-900">
+          <div className="flex shrink-0 items-center gap-0 text-forest-900 sm:gap-0.5">
             <button type="button" onClick={() => setSearchOpen(true)} className={iconBtn} aria-label="Search products (Ctrl+K)">
               <Search className="size-[19px]" />
             </button>
@@ -119,7 +119,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openDrawer(true)}
-              className="relative flex h-11 items-center gap-2 rounded-full bg-forest-800 pl-4 pr-3 text-cream-50 transition-colors hover:bg-forest-700"
+              className="relative flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-forest-800 pl-3 pr-2 text-cream-50 sm:h-11 sm:gap-2 sm:pl-4 sm:pr-3 transition-colors hover:bg-forest-700"
               aria-label={`Open cart (${hydrated ? count : 0} items)`}
             >
               <ShoppingBag className="size-[18px]" />

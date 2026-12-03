@@ -34,7 +34,7 @@ export default function CartPage() {
             <Link href="/shop" className="btn btn-primary mt-8">Explore Products</Link>
           </div>
         ) : (
-          <div className="grid gap-10 lg:grid-cols-[1fr_400px]">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_400px]">
             <ul className="space-y-4">
               <AnimatePresence initial={false}>
                 {lines.map((l) => (

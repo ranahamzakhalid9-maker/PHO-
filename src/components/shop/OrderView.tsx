@@ -83,7 +83,7 @@ export function OrderView({ id }: { id: string }) {
         </motion.div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_380px]">
         <div className="card p-6 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -95,7 +95,7 @@ export function OrderView({ id }: { id: string }) {
           </div>
 
           {!cancelled && (
-            <ol className="mt-10 grid gap-6 sm:grid-cols-5 sm:gap-2" aria-label="Order progress">
+            <ol className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-5 sm:gap-2" aria-label="Order progress">
               {FLOW.map((f, i) => {
                 const done = i <= current;
                 return (

@@ -67,6 +67,21 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: auto;
   }
+  /* Safety net: nothing may widen the page sideways on phones (keeps the page from wobbling left/right).
+     `clip` (unlike `hidden`) does not create a scroll container, so sticky elements keep working. */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+  img,
+  video,
+  iframe,
+  svg {
+    max-width: 100%;
+  }
   body {
     background: var(--color-cream-50);
     color: var(--color-ink);

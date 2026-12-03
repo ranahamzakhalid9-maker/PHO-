@@ -142,7 +142,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
                 <Heart className={cn("size-5", hydrated && wished && "fill-destructive text-destructive")} />
               </button>
             </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button type="button" disabled={outOfStock} onClick={() => { addToCart(p, v, qty); router.push("/checkout"); }} className="btn btn-gold"><Zap className="size-4" /> Buy now</button>
               <a href={waLink(productInquiry({ name: `${p.name} (${v?.size})`, netWeight: v?.size ?? p.netWeight, price, category: p.category }, qty))} target="_blank" rel="noopener noreferrer" className="btn btn-ghost text-forest-800"><MessageCircle className="size-4" /> Order on WhatsApp</a>
             </div>
@@ -181,7 +181,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
                   </>
                 )}
                 {tab === "ingredients" && (
-                  <dl className="grid gap-4 sm:grid-cols-2">
+                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div><dt className="label">Ingredients</dt><dd>{p.ingredients}</dd></div>
                     <div><dt className="label">Origin</dt><dd>{p.origin}</dd></div>
                     <div><dt className="label">Net weight options</dt><dd>{p.netWeight}</dd></div>
@@ -216,7 +216,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
       <section className="bg-cream-100 py-20 md:py-28" aria-labelledby="related-title">
         <div className="container-x">
           <h2 id="related-title" className="font-display text-4xl md:text-5xl">You May Also Like</h2>
-          <div className="mt-10 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((r, i) => <ProductCard key={r.id} product={r} index={i} onQuickView={setQv} />)}
           </div>
         </div>

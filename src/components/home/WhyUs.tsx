@@ -58,7 +58,7 @@ export function WhyUs() {
       <div className="container-x relative">
         <SectionHeading id="why-title" light eyebrow="Why Families Trust Pure Harvest" title="Honest food, milled with patience." kicker="We started with a simple mission: bringing authentic, unadulterated staple food back to Pakistani dining tables." />
 
-        <div className="mt-16 grid gap-5 md:grid-cols-3">
+        <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
           {VALUES.map((v, i) => {
             const Icon = VALUE_ICONS[i];
             return (
@@ -82,7 +82,7 @@ export function WhyUs() {
           ))}
         </dl>
 
-        <div className="mt-24 grid gap-12 lg:grid-cols-12">
+        <div className="mt-24 grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="eyebrow text-gold-300">Simple & Transparent</p>
             <h3 className="mt-4 font-display text-4xl leading-tight md:text-5xl">How It Works: Farm to Your Kitchen</h3>
@@ -93,7 +93,7 @@ export function WhyUs() {
             {PROCESS.map((s, i) => {
               const Icon = PROCESS_ICONS[i];
               return (
-                <motion.li key={s.title} className="relative flex gap-6" initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay: 0.1 }}>
+                <motion.li key={s.title} className="relative flex gap-6" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay: 0.1 }}>
                   <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full border border-gold-400/40 bg-forest-950 text-gold-300"><Icon className="size-6" /></span>
                   <div className="pt-2">
                     <p className="text-xs font-bold text-gold-400/80">Step 0{i + 1}</p>

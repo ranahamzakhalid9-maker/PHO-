@@ -59,13 +59,13 @@ export function BrandStory() {
           {ABOUT.mission + " " + "Honest food, transparent sourcing, and an unwavering commitment to quality."}
         </ScrollReveal>
 
-        <div className="mt-20 grid gap-6 md:mt-28 md:grid-cols-12 md:gap-8">
+        <div className="mt-20 grid grid-cols-1 gap-6 md:mt-28 md:grid-cols-12 md:gap-8">
           <figure data-clip className="relative aspect-[4/5] overflow-hidden rounded-[32px] md:col-span-5 md:aspect-[4/5]">
             <Image src="/images/brand/farm-scene.webp" alt="Pure Harvest flour and ghee in a golden wheat field" fill sizes="(max-width:768px) 100vw, 40vw" className="object-cover" />
             <figcaption className="absolute bottom-4 left-4 rounded-full bg-cream-50/85 px-3 py-1.5 text-xs font-bold text-forest-800 backdrop-blur">📍 Sourced from select ethical growers in Pakistan</figcaption>
           </figure>
           <div className="flex flex-col justify-between gap-10 md:col-span-7 md:pl-8">
-            <div className="grid gap-8 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
               {ABOUT.philosophy.map((t, i) => (
                 <div key={i} className="border-t border-forest-900/15 pt-5">
                   <span className="font-display text-sm italic text-gold-500">0{i + 1}</span>

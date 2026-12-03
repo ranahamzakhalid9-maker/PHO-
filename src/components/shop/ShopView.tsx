@@ -101,18 +101,18 @@ export function ShopView() {
           <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <input type="search" value={q} onChange={(e) => setParam("q", e.target.value)} placeholder="Search the harvest…" aria-label="Search products" className="field rounded-full pl-11" />
         </div>
-        <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setFiltersOpen(true)} className="btn btn-ghost py-2.5 text-forest-900 lg:hidden">
+        <div className="flex min-w-0 items-center gap-3">
+          <button type="button" onClick={() => setFiltersOpen(true)} className="btn btn-ghost shrink-0 py-2.5 text-forest-900 lg:hidden">
             <SlidersHorizontal className="size-4" /> Filters {activeCount > 0 && <span className="grid size-5 place-items-center rounded-full bg-forest-800 text-[10px] text-cream-50">{activeCount}</span>}
           </button>
           <label htmlFor="sort" className="sr-only">Sort products</label>
-          <select id="sort" value={sort} onChange={(e) => setParam("sort", e.target.value === "featured" ? null : e.target.value)} className="field w-auto rounded-full pr-10 font-semibold">
+          <select id="sort" value={sort} onChange={(e) => setParam("sort", e.target.value === "featured" ? null : e.target.value)} className="field w-auto min-w-0 max-w-full flex-1 rounded-full pr-10 font-semibold md:flex-none">
             {SORTS.map((s) => <option key={s.v} value={s.v}>{s.l}</option>)}
           </select>
         </div>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[260px_1fr]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[260px_1fr]">
         <aside className="hidden lg:block" aria-label="Filters">
           <div className="sticky top-28">{Filters}</div>
         </aside>
@@ -127,7 +127,7 @@ export function ShopView() {
               <button type="button" onClick={() => router.replace(pathname, { scroll: false })} className="btn btn-primary mt-6">Reset All Filters</button>
             </div>
           ) : (
-            <motion.div layout className="grid gap-x-5 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+            <motion.div layout className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
               <AnimatePresence mode="popLayout">
                 {list.map((p, i) => (
                   <motion.div key={p.id} layout exit={{ opacity: 0, scale: 0.95 }}>

@@ -17,7 +17,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader eyebrow="About Pure Harvest Organics" title="Pure Food. Honest Sourcing. A Better Harvest." crumbs={[{ label: "Our Story" }]} />
-      <section className="container-x grid gap-12 py-20 md:grid-cols-2 md:py-28">
+      <section className="container-x grid grid-cols-1 gap-12 py-20 md:grid-cols-2 md:py-28">
         <div className="space-y-6 text-lg leading-relaxed text-forest-900/80">
           {ABOUT.intro.map((t) => <p key={t}>{t}</p>)}
         </div>
@@ -27,7 +27,7 @@ export default function AboutPage() {
       </section>
       <StoryVideo />
       <section className="bg-forest-950 py-20 text-cream-50 md:py-28">
-        <div className="container-x grid gap-12 md:grid-cols-[1fr_1.2fr]">
+        <div className="container-x grid grid-cols-1 gap-12 md:grid-cols-[1fr_1.2fr]">
           <div>
             <p className="eyebrow text-gold-300">Our Philosophy</p>
             <h2 className="mt-4 font-display text-5xl leading-none md:text-6xl">🌾 From the Farm to Your Family</h2>
@@ -37,7 +37,7 @@ export default function AboutPage() {
             <p>Direct fresh delivery in Islamabad &amp; Rawalpindi with Cash on Delivery.</p>
           </div>
         </div>
-        <ol className="container-x mt-16 grid gap-4 md:grid-cols-4">
+        <ol className="container-x mt-16 grid grid-cols-1 gap-4 md:grid-cols-4">
           {PROCESS.map((s, i) => (
             <li key={s.title} className="rounded-[28px] border border-white/10 p-6">
               <span className="font-display text-sm italic text-gold-300">Step 0{i + 1}</span>
@@ -50,7 +50,7 @@ export default function AboutPage() {
       <section className="container-x py-20 md:py-28">
         <p className="eyebrow text-sage-500">Our Products</p>
         <h2 className="mt-4 font-display text-5xl">Carefully selected staples for everyday nutrition</h2>
-        <ul className="mt-10 grid gap-4 md:grid-cols-2">
+        <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
           {LEGACY_PRODUCTS.map((p) => (
             <li key={p.id}>
               <Link href={`/shop/${p.slug}`} className="group flex items-center gap-5 rounded-[28px] border border-forest-900/10 bg-white p-4 hover:shadow-lg">
@@ -62,7 +62,7 @@ export default function AboutPage() {
         </ul>
       </section>
       <section className="bg-sage-100 py-20 md:py-28">
-        <div className="container-x grid gap-12 md:grid-cols-2">
+        <div className="container-x grid grid-cols-1 gap-12 md:grid-cols-2">
           <div>
             <p className="eyebrow text-sage-500">Our Vision</p>
             <h2 className="mt-4 font-display text-5xl leading-none">🌱 From Pakistan&apos;s Farms to Pakistani Homes</h2>

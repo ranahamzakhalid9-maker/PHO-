@@ -43,7 +43,7 @@ export function QuickView({ product, onClose }: { product: Product | null; onClo
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-[32px] bg-cream-50 md:grid-cols-2 md:rounded-[32px]"
+            className="relative grid grid-cols-1 max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-t-[32px] bg-cream-50 md:grid-cols-2 md:rounded-[32px]"
           >
             <button type="button" onClick={onClose} className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-white shadow" aria-label="Close quick view">
               <X className="size-5" />

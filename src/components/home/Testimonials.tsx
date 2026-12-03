@@ -21,7 +21,7 @@ export function Testimonials() {
 
   return (
     <section className="bg-sage-100 py-24 md:py-36" aria-labelledby="t-title" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="container-x grid gap-12 lg:grid-cols-12">
+      <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <p className="eyebrow flex items-center gap-3 text-sage-500"><span className="h-px w-8 bg-sage-500" />Customer Feedback</p>
           <h2 id="t-title" className="mt-5 font-display text-5xl leading-[0.95] md:text-6xl">What Our Customers Say</h2>

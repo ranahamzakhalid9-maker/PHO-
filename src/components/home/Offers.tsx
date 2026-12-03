@@ -24,7 +24,7 @@ export function Offers() {
 
   return (
     <section className="py-24 md:py-36" aria-labelledby="offer-title">
-      <div className="container-x grid gap-6 lg:grid-cols-12">
+      <div className="container-x grid grid-cols-1 gap-6 lg:grid-cols-12">
         {welcome && (
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
@@ -63,8 +63,8 @@ export function Offers() {
         <div className="flex flex-col gap-4 lg:col-span-5">
           <p className="eyebrow text-sage-500">Current prices — below regular rates</p>
           {deals.slice(0, 3).map(({ p, off }, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.1 }}>
-              <Link href={`/shop/${p.slug}`} className="group flex items-center gap-4 rounded-[24px] border border-forest-900/10 bg-white p-3 pr-5 transition-shadow hover:shadow-lg">
+            <motion.div key={p.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: i * 0.1 }}>
+              <Link href={`/shop/${p.slug}`} className="group flex items-center gap-4 rounded-[24px] border border-forest-900/10 bg-white p-3 pr-3 transition-shadow sm:pr-5 hover:shadow-lg">
                 <span className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-cream-100">
                   <Image src={productThumb(p)} alt="" fill sizes="80px" className="object-cover transition-transform duration-700 group-hover:scale-110" />
                 </span>
@@ -72,8 +72,8 @@ export function Offers() {
                   <span className="block truncate font-display text-lg">{p.name}</span>
                   <span className="text-sm"><b className="text-forest-700">{rs(p.price)}</b> <s className="text-muted">{rs(p.originalPrice)}</s></span>
                 </span>
-                <span className="rounded-full bg-forest-800 px-3 py-1.5 text-xs font-extrabold text-gold-300">up to −{off}%</span>
-                <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-1" />
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-forest-800 px-3 py-1.5 text-xs font-extrabold text-gold-300">up to −{off}%</span>
+                <ArrowRight className="hidden size-4 shrink-0 text-muted transition-transform group-hover:translate-x-1 sm:block" />
               </Link>
             </motion.div>
           ))}

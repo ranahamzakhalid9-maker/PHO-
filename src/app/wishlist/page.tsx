@@ -29,7 +29,7 @@ export default function WishlistPage() {
             <Link href="/shop" className="btn btn-primary mt-8">Explore Products</Link>
           </div>
         ) : (
-          <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p, i) => <ProductCard key={p.id} product={p} index={i} onQuickView={setQv} />)}
           </div>
         )}

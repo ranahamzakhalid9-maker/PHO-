@@ -12,7 +12,7 @@ export function Categories() {
     <section className="bg-cream-100 py-24 md:py-36" aria-labelledby="cat-title">
       <div className="container-x">
         <SectionHeading id="cat-title" eyebrow="Curated Harvest" title="Browse by Category" kicker={`${categories.length} collections · ${products.length} products`} />
-        <div className="mt-14 grid gap-5 md:grid-cols-2 md:gap-6">
+        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
           {categories.map((c, i) => {
             const count = products.filter((p) => p.categorySlug === c.slug).length;
             return (

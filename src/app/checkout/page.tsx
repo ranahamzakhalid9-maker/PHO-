@@ -132,13 +132,13 @@ export default function CheckoutPage() {
         </ol>
       </PageHeader>
 
-      <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_420px]">
+      <div className="container-x grid grid-cols-1 gap-10 py-12 lg:grid-cols-[1fr_420px]">
         <div>
           <AnimatePresence mode="wait">
             {step === 0 && (
               <motion.form key="s0" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} noValidate onSubmit={(e) => { e.preventDefault(); if (validate()) setStep(1); }} className="card space-y-5 p-6 md:p-8">
                 <h2 className="font-display text-3xl">Shipping Details</h2>
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div className="sm:col-span-2"><label htmlFor="fullName" className="label">Full name *</label><input id="fullName" autoComplete="name" className="field" value={ship.fullName} onChange={set("fullName")} placeholder="Enter your full name" {...aria("fullName")} /><Err k="fullName" /></div>
                   <div><label htmlFor="phone" className="label">Phone number *</label><input id="phone" type="tel" inputMode="tel" autoComplete="tel" className="field" value={ship.phone} onChange={set("phone")} placeholder="03XX XXXXXXX" {...aria("phone")} /><Err k="phone" /></div>
                   <div><label htmlFor="email" className="label">Email (optional)</label><input id="email" type="email" autoComplete="email" className="field" value={ship.email} onChange={set("email")} placeholder="you@example.com" {...aria("email")} /><Err k="email" /></div>
@@ -163,7 +163,7 @@ export default function CheckoutPage() {
               <motion.div key="s1" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="card space-y-8 p-6 md:p-8">
                 <fieldset>
                   <legend className="font-display text-3xl">Delivery Options</legend>
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {(["standard", "express"] as const).map((m) => {
                       const L = PRICING.deliveryLabels[m];
                       const Icon = m === "standard" ? Truck : Zap;
@@ -207,7 +207,7 @@ export default function CheckoutPage() {
             {step === 2 && (
               <motion.div key="s2" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="card space-y-6 p-6 md:p-8">
                 <h2 className="font-display text-3xl">Review & Place Order</h2>
-                <dl className="grid gap-4 rounded-2xl bg-cream-100 p-5 text-sm sm:grid-cols-2">
+                <dl className="grid grid-cols-1 gap-4 rounded-2xl bg-cream-100 p-5 text-sm sm:grid-cols-2">
                   <div><dt className="label">Deliver to</dt><dd><b>{ship.fullName}</b><br />{ship.address}, {ship.city}{ship.postalCode && ` (${ship.postalCode})`}<br />{ship.phone}{ship.email && <><br />{ship.email}</>}</dd></div>
                   <div><dt className="label">Delivery</dt><dd>{PRICING.deliveryLabels[delivery].title} · {PRICING.deliveryLabels[delivery].eta}</dd><dt className="label mt-4">Payment</dt><dd>{payment === "cod" ? "Cash on Delivery (COD)" : "Easypaisa / JazzCash (team will contact you)"}</dd></div>
                 </dl>

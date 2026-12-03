@@ -39,7 +39,7 @@ export function ContactForm() {
   return (
     <form onSubmit={submit} className="card space-y-5 p-6 md:p-8" noValidate>
       <h2 className="font-display text-3xl">Send Us a Message</h2>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div><label htmlFor="c-name" className="label">Your name *</label><input id="c-name" className="field" value={f.name} onChange={set("name")} placeholder="e.g. Ali Ahmed" autoComplete="name" /></div>
         <div><label htmlFor="c-phone" className="label">Phone</label><input id="c-phone" type="tel" className="field" value={f.phone} onChange={set("phone")} placeholder="03XX XXXXXXX" autoComplete="tel" /></div>
         <div className="sm:col-span-2"><label htmlFor="c-email" className="label">Email Address (Optional)</label><input id="c-email" type="email" className="field" value={f.email} onChange={set("email")} autoComplete="email" /></div>

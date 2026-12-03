@@ -75,7 +75,7 @@ export function Signature() {
               <div data-sig-word aria-hidden="true" className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap font-display text-[28vw] font-semibold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(251,248,241,0.16)] lg:text-[20vw]">
                 {product.name.split(" ").slice(-2).join(" ")}
               </div>
-              <div className="container-x relative grid items-center gap-12 lg:grid-cols-2">
+              <div className="container-x relative grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
                 <div data-sig-img className="relative mx-auto aspect-[4/5] w-[78%] max-w-[460px] lg:w-full">
                   <div className="absolute -inset-6 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${accent}55, transparent 70%)` }} />
                   <div className="relative h-full w-full overflow-hidden rounded-[36px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]">

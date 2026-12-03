@@ -7,7 +7,7 @@ export function SectionHeading({ eyebrow, title, kicker, id, light = false, clas
   return (
     <div className={cn("flex flex-col gap-6 md:flex-row md:items-end md:justify-between", align === "center" && "items-center text-center md:flex-col md:items-center", className)}>
       <div>
-        <motion.p initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className={cn("eyebrow mb-5 flex items-center gap-3", light ? "text-gold-300" : "text-sage-500", align === "center" && "justify-center")}>
+        <motion.p initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className={cn("eyebrow mb-5 flex items-center gap-3", light ? "text-gold-300" : "text-sage-500", align === "center" && "justify-center")}>
           <span className={cn("h-px w-8", light ? "bg-gold-300" : "bg-sage-500")} />
           {eyebrow}
         </motion.p>

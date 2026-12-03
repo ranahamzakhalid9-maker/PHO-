@@ -17,7 +17,7 @@ export function Featured() {
     <section className="py-24 md:py-36" aria-labelledby="feat-title">
       <div className="container-x">
         <SectionHeading id="feat-title" eyebrow="Fresh Batches" title="Featured Organic Products" kicker="Freshly milled chakki flours and pure Desi Ghee — choose your pack size and add to your basket." />
-        <div className="mt-14 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
           {products.map((p, i) => (
             <ProductCard key={p.id} product={p} index={i} onQuickView={setQv} />
           ))}
