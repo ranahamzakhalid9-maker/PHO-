@@ -205,3 +205,11 @@ html.lenis, html.lenis body { height: auto; }
 /* while the cinematic story intro plays, the site chrome steps aside */
 [data-story-hide] { transition: opacity 0.5s ease, visibility 0.5s; }
 html[data-story="on"] [data-story-hide] { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+
+/* Barkat Uncle: breathing + gentle bob */
+@keyframes barkat-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3px) scale(1.012, 0.992); }
+}
+.barkat-bob { animation: barkat-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .barkat-bob { animation: none; } }

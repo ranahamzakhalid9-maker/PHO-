@@ -8,6 +8,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { BUSINESS } from "@/data/business";
 import { Toaster } from "@/components/shop/Toaster";
 import { AdminShortcut } from "@/components/admin/AdminShortcut";
+import { BarkatBuddy } from "@/components/layout/BarkatBuddy";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://pure-harvest-online-store.vercel.app";
 
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <main id="main">{children}</main>
             <Footer />
             <Toaster />
+            <BarkatBuddy />
             <AdminShortcut />
           </StoreProvider>
         </AuthProvider>

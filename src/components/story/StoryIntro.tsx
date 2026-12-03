@@ -211,7 +211,7 @@ export function StoryIntro() {
           <div className="mt-6 grid w-full max-w-5xl grid-cols-3 gap-2.5 md:mt-10 md:grid-cols-6 md:gap-4">
             {lineup.map((p, i) => (
               <div key={p.id} ref={(el) => { cards.current[i] = el; }} style={{ opacity: 0 }}>
-                <Link href={`/product/${p.slug}`} className="group block overflow-hidden rounded-2xl bg-cream-50 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.7)] ring-1 ring-gold-300/60 transition hover:-translate-y-1 hover:ring-gold-400">
+                <Link href={`/shop/${p.slug}`} className="group block overflow-hidden rounded-2xl bg-cream-50 p-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.7)] ring-1 ring-gold-300/60 transition hover:-translate-y-1 hover:ring-gold-400">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-xl">
                     <Image src={productThumb(p)} alt={p.name} fill sizes="(max-width:768px) 33vw, 160px" className="object-cover transition duration-500 group-hover:scale-105" />
                   </div>

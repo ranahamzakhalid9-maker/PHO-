@@ -6,7 +6,6 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/
 import { Heart, Search, ShoppingBag, Truck, Menu, Leaf, Headset } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { Logo } from "./Logo";
-import { Barkat } from "./Barkat";
 import { useCart } from "@/store/cart";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
@@ -140,7 +139,6 @@ export function Navbar() {
             <Link href="/track" className={cn(iconBtn, "hidden sm:grid")} aria-label="Track your order" title="Track order">
               <Truck className="size-[19px]" />
             </Link>
-            <Barkat />
             <button
               type="button"
               onClick={() => openDrawer(true)}

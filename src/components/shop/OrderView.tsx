@@ -29,6 +29,10 @@ export function OrderView({ id }: { id: string }) {
   const isNew = params.get("new") === "1";
   const [order, setOrder] = useState<(OrderDoc & { _id: string }) | null | undefined>(undefined);
   const [err, setErr] = useState<string | null>(null);
+  // let Barkat Uncle celebrate, but only once a real order has actually loaded
+  useEffect(() => {
+    if (isNew && order) window.dispatchEvent(new CustomEvent("ph:order-placed", { detail: { id: order._id } }));
+  }, [isNew, order]);
 
   useEffect(() => {
     let unsub = () => {};
