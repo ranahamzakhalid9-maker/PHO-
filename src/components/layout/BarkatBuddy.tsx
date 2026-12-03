@@ -255,6 +255,8 @@ export function BarkatBuddy() {
 
   // react to the product being viewed, its pack size and quantity (debounced, so +/+/+ is one message)
   const prevView = useRef<typeof viewing>(null);
+  const viewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(viewTimer.current), []);
   useEffect(() => {
     if (!ready || !viewing) return;
     const p = products.find((x) => x.id === viewing.productId);
@@ -262,18 +264,20 @@ export function BarkatBuddy() {
     const p0 = prevView.current;
     prevView.current = viewing;
     const kind: ReactionKind | null = !p0 || p0.productId !== viewing.productId ? "view" : p0.variantIndex !== viewing.variantIndex ? "variant" : p0.qty !== viewing.qty ? "qty" : null;
-    if (!kind) return;
-    const timer = setTimeout(() => {
+    if (!kind) return; // e.g. the catalog refreshed: keep any message already on its way
+    clearTimeout(viewTimer.current);
+    const sel = viewing;
+    viewTimer.current = setTimeout(() => {
       if (document.documentElement.dataset.story === "on") return;
       const lg = stateRef.current.lang;
+      const prod = stateRef.current.products.find((x) => x.id === sel.productId) ?? p;
       const cart = useCart.getState();
-      const quote = selectionQuote(p, viewing.variantIndex, viewing.qty, cart.lines, cart.couponPercent, "standard");
-      const r = reaction(kind, lg, p.name);
+      const quote = selectionQuote(prod, sel.variantIndex, sel.qty, cart.lines, cart.couponPercent, "standard");
+      const r = reaction(kind, lg, prod.name);
       act(r.pose, 2600);
       if (kind === "view") say(`${r.text} ${quoteLine(quote, lg)}`, { ms: 8000 });
       else say(`${r.text} ${quoteLine(quote, lg)}${lg === "en" ? ` With your basket and standard delivery: ${rs(quote.withCart.total)}.` : ` Basket aur standard delivery mila kar: ${rs(quote.withCart.total)}.`}`);
     }, kind === "view" ? 1200 : 550);
-    return () => clearTimeout(timer);
   }, [ready, viewing, products, act, say]);
   // leaving the product page: forget it, so coming back greets the product again
   useEffect(() => {
