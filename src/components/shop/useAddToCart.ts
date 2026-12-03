@@ -3,6 +3,7 @@ import { useCart } from "@/store/cart";
 import { useToast } from "@/store/toast";
 import { productThumb } from "@/lib/utils";
 import type { Product, Variant } from "@/lib/types";
+import { announceAdded } from "@/components/layout/Barkat";
 
 export function useAddToCart() {
   const add = useCart((s) => s.add);
@@ -25,6 +26,7 @@ export function useAddToCart() {
       },
       qty,
     );
+    announceAdded({ image: productThumb(p), name: p.name });
     push({ title: "Added to your basket", body: `${qty} × ${p.name} · ${size}`, image: productThumb(p), action: { label: "Checkout", href: "/checkout" } });
   };
 }

@@ -10,7 +10,7 @@ import { collection, doc, getDoc, onSnapshot, orderBy, query, setDoc, updateDoc,
 import { db } from "./firebase";
 
 export type RecordTable = { id: string; title: string; columns: string[]; kind: "list" | "cashflow"; order: number; gid?: string; importedAt?: string };
-export type RecordRow = { id: string; i: number; v: string[] };
+export type RecordRow = { id: string; i: number; v: string[]; ref?: string };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

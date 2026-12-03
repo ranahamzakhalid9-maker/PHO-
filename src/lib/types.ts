@@ -129,4 +129,6 @@ export interface SiteContent {
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
+  /** YouTube link shown on the Our Story page */
+  storyVideo?: string;
 }

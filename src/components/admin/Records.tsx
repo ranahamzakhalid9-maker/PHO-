@@ -94,6 +94,10 @@ function Grid({ table }: { table: RecordTable }) {
     const v = Array.from({ length: width }, (_, k) => r.v[k] ?? "");
     v[c] = val;
     await updateRow(table.id, r.id, v);
+    if (r.ref && /delivery status/i.test(table.columns[c])) {
+      const { pushStatusToOrder } = await import("@/lib/salesSync");
+      await pushStatusToOrder(r.ref, val);
+    }
   };
   const add = async () => {
     setBusy(true);
@@ -140,7 +144,7 @@ function Grid({ table }: { table: RecordTable }) {
                     <Cell value={r.v[c] ?? ""} readOnly={r.computed || (isCash && c === width - 1)} wide={/address|name|description|product/i.test(col)} onSave={(val) => save(r, c, val)} />
                   </td>
                 ))}
-                <td className="p-0 pr-2 text-right">{!r.computed && <button type="button" onClick={() => del(r)} className="p-1.5 text-destructive/70 hover:text-destructive" aria-label="Delete row"><Trash2 className="size-3.5" /></button>}</td>
+                <td className="whitespace-nowrap p-0 pr-2 text-right">{r.ref && <span title="Order placed on the website" className="mr-1 rounded-full bg-gold-300/60 px-2 py-0.5 text-[10px] font-bold">WEB</span>}{!r.computed && <button type="button" onClick={() => del(r)} className="p-1.5 text-destructive/70 hover:text-destructive" aria-label="Delete row"><Trash2 className="size-3.5" /></button>}</td>
               </tr>
             ))}
           </tbody>

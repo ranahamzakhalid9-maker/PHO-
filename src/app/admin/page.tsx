@@ -3,32 +3,27 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, orderBy, query, updateDoc, doc, deleteDoc } from "firebase/firestore";
-import { AlertTriangle, BarChart3, Boxes, Database, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store, Sheet } from "lucide-react";
+import { AlertTriangle, BarChart3, Boxes, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store, Sheet } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductEditor, blankProduct } from "@/components/admin/ProductEditor";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { Records } from "@/components/admin/Records";
 import { cn, rs } from "@/lib/utils";
-import { waLink } from "@/lib/whatsapp";
-import type { Category, Coupon, OrderDoc, Product, SiteContent } from "@/lib/types";
+import type { Category, Coupon, Product, SiteContent } from "@/lib/types";
 
-type Tab = "overview" | "records" | "orders" | "products" | "categories" | "offers" | "customers" | "inbox" | "content" | "setup";
+type Tab = "overview" | "records" | "products" | "categories" | "offers" | "customers" | "inbox" | "content";
 const TABS: { k: Tab; l: string; I: typeof Package }[] = [
   { k: "overview", l: "Overview", I: BarChart3 },
-  { k: "records", l: "Records (Sheet)", I: Sheet },
-  { k: "orders", l: "Website orders", I: Package },
+  { k: "records", l: "Sales & Records", I: Sheet },
   { k: "products", l: "Products", I: Boxes },
   { k: "categories", l: "Categories", I: LayoutGrid },
   { k: "offers", l: "Offers", I: Tag },
   { k: "customers", l: "Customers", I: Users },
   { k: "inbox", l: "Inbox", I: Inbox },
   { k: "content", l: "Website content", I: FileText },
-  { k: "setup", l: "Data setup", I: Database },
 ];
-const STATUSES = ["pending", "confirmed", "processing", "dispatched", "delivered", "cancelled"];
 
-type O = OrderDoc & { _id: string };
 
 function useCollection<T>(name: string, order?: string) {
   const [rows, setRows] = useState<(T & { _id: string })[] | null>(null);
@@ -51,59 +46,6 @@ function Empty({ children }: { children: React.ReactNode }) {
 function ErrBox({ e }: { e: string | null }) {
   if (!e) return null;
   return <p className="mb-4 flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"><AlertTriangle className="size-4 shrink-0" />{e.includes("permission") ? "Permission denied — check that your account is in the `admins` collection and the security rules are deployed." : e}</p>;
-}
-
-function Orders() {
-  const { rows, error } = useCollection<OrderDoc>("orders", "createdAt");
-  const [q, setQ] = useState("");
-  const [f, setF] = useState("all");
-  const [busy, setBusy] = useState<string | null>(null);
-  const list = (rows ?? []).filter((o) => (f === "all" || String(o.status).toLowerCase() === f) && (!q || JSON.stringify([o.orderId, o.customer?.fullName, o.customer?.phone]).toLowerCase().includes(q.toLowerCase())));
-  const update = async (o: O, status: string) => {
-    setBusy(o._id);
-    const { setOrderStatus } = await import("@/lib/orders");
-    try { await setOrderStatus(o._id, status); } finally { setBusy(null); }
-  };
-  const pay = async (o: O, s: string) => {
-    const { setPaymentStatus } = await import("@/lib/orders");
-    await setPaymentStatus(o._id, s);
-  };
-  return (
-    <div>
-      <ErrBox e={error} />
-      <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><input className="field pl-9" placeholder="Search order ID, name, phone" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <select className="field w-auto" value={f} onChange={(e) => setF(e.target.value)} aria-label="Filter by status"><option value="all">All statuses</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
-      </div>
-      {rows === null ? <Loader2 className="mx-auto size-6 animate-spin" /> : list.length === 0 ? <Empty>No orders found.</Empty> : (
-        <div className="space-y-3">
-          {list.map((o) => (
-            <details key={o._id} className="card group p-4">
-              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3">
-                <b className="font-mono text-sm">{o.orderId ?? o._id}</b>
-                <span className="text-sm">{o.customer?.fullName}</span>
-                <span className="text-xs text-muted">{o.createdAt ? new Date(o.createdAt).toLocaleString("en-PK") : ""}</span>
-                <span className="ml-auto font-bold">{rs(o.total ?? 0)}</span>
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-bold capitalize", String(o.status).includes("cancel") ? "bg-destructive/10 text-destructive" : String(o.status).includes("deliver") ? "bg-sage-200 text-forest-800" : "bg-gold-300/50")}>{String(o.status)}</span>
-              </summary>
-              <div className="mt-4 grid gap-4 border-t border-forest-900/10 pt-4 text-sm md:grid-cols-3">
-                <div><p className="label">Customer</p><p>{o.customer?.fullName}<br /><a className="underline" href={`tel:${o.customer?.phone}`}>{o.customer?.phone}</a><br />{o.customer?.email}<br />{o.customer?.address}, {o.customer?.city}</p></div>
-                <div><p className="label">Items</p><ul>{o.items?.map((it, i) => <li key={i}>{it.quantity} × {it.name} — {rs(it.price * it.quantity)}</li>)}</ul>
-                  <p className="mt-2 text-xs text-muted">Subtotal {rs(o.subtotal ?? 0)} · Delivery {rs(o.deliveryPrice ?? 0)} ({o.deliveryMethod}) · Discount {rs(o.discountAmount ?? 0)}{o.couponCode ? ` (${o.couponCode})` : ""}</p></div>
-                <div className="space-y-2">
-                  <p className="label">Status</p>
-                  <select className="field py-2" value={String(o.status).toLowerCase()} disabled={busy === o._id} onChange={(e) => update(o, e.target.value)} aria-label="Order status">{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
-                  <p className="label">Payment ({o.paymentMethod})</p>
-                  <select className="field py-2" value={o.paymentStatus ?? "unpaid"} onChange={(e) => pay(o, e.target.value)} aria-label="Payment status"><option value="unpaid">unpaid</option><option value="awaiting_wallet_payment">awaiting wallet payment</option><option value="paid">paid</option></select>
-                  <a className="btn btn-ghost w-full py-2 text-xs text-forest-800" target="_blank" rel="noopener noreferrer" href={waLink(`Assalam-o-Alaikum ${o.customer?.fullName}, your Pure Harvest order ${o.orderId} is now: ${String(o.status).toUpperCase()}.`, (o.customer?.phone ?? "").replace(/^0/, "92").replace(/\D/g, ""))}>Send WhatsApp update</a>
-                </div>
-              </div>
-            </details>
-          ))}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function Products({ categories }: { categories: Category[] }) {
@@ -208,33 +150,79 @@ function Offers() {
   );
 }
 
+type SalesData = { columns: string[]; rows: { v: string[]; ref?: string }[] } | null;
+/** Live Sales sheet (records/sales), the single order register. */
+function useSales(): { data: SalesData; error: string | null } {
+  const [data, setData] = useState<SalesData>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let u1 = () => {}, u2 = () => {};
+    let columns: string[] = [];
+    let rows: { v: string[]; ref?: string }[] | null = null;
+    (async () => {
+      const [{ db }, fs] = await Promise.all([import("@/lib/firebase"), import("firebase/firestore")]);
+      u1 = fs.onSnapshot(fs.doc(db(), "records", "sales"), (d) => { columns = (d.data()?.columns as string[]) ?? []; if (!d.exists()) setData({ columns: [], rows: [] }); else if (rows) setData({ columns, rows }); }, (e) => setError(e.message));
+      u2 = fs.onSnapshot(fs.collection(db(), "records", "sales", "rows"), (s) => { rows = s.docs.map((d) => d.data() as { i: number; v: string[]; ref?: string }).sort((a, b) => (a as { i: number }).i - (b as { i: number }).i); if (columns.length) setData({ columns, rows }); }, (e) => setError(e.message));
+    })();
+    return () => { u1(); u2(); };
+  }, []);
+  return { data, error };
+}
+const numOf = (s?: string) => Number(String(s ?? "").replace(/[^0-9.\-]/g, "")) || 0;
+const salesCols = (columns: string[]) => {
+  const c = (re: RegExp) => columns.findIndex((x) => re.test(x));
+  return { id: c(/^order id/i), code: c(/customer code/i), date: c(/^date/i), name: c(/customer name/i), phone: c(/phone/i), addr: c(/address/i), product: c(/^product/i), value: c(/sales value/i), status: c(/delivery status/i) };
+};
+
 function Customers() {
-  const users = useCollection<{ email: string; displayName: string; lastLoginAt: string }>("users");
-  const orders = useCollection<OrderDoc>("orders");
-  const byPhone = useMemo(() => {
-    const m = new Map<string, { name: string; phone: string; city: string; count: number; total: number; last: string }>();
-    (orders.rows ?? []).forEach((o) => {
-      const k = o.customer?.phone ?? "unknown";
-      const e = m.get(k) ?? { name: o.customer?.fullName ?? "", phone: k, city: o.customer?.city ?? "", count: 0, total: 0, last: "" };
-      e.count++; e.total += o.total ?? 0; if (!e.last || o.createdAt > e.last) e.last = o.createdAt;
-      m.set(k, e);
+  const { data, error } = useSales();
+  const [q, setQ] = useState("");
+  const list = useMemo(() => {
+    if (!data) return null;
+    const C = salesCols(data.columns);
+    const m = new Map<string, { code: string; name: string; phone: string; addr: string; orders: Set<string>; total: number; last: string; web: boolean }>();
+    data.rows.forEach((r) => {
+      const v = r.v;
+      const key = v[C.code] || v[C.phone] || v[C.name];
+      if (!key) return;
+      const e = m.get(key) ?? { code: v[C.code] ?? "", name: v[C.name] ?? "", phone: v[C.phone] ?? "", addr: v[C.addr] ?? "", orders: new Set<string>(), total: 0, last: "", web: false };
+      if (v[C.id]) e.orders.add(v[C.id]);
+      e.total += numOf(v[C.value]);
+      if (v[C.date]) { const t = new Date(v[C.date]).getTime(); if (!e.last || t > new Date(e.last).getTime()) e.last = v[C.date]; }
+      if (!e.phone && v[C.phone]) e.phone = v[C.phone];
+      if (!e.addr && v[C.addr]) e.addr = v[C.addr];
+      if (r.ref) e.web = true;
+      m.set(key, e);
     });
     return [...m.values()].sort((a, b) => b.total - a.total);
-  }, [orders.rows]);
+  }, [data]);
+  const shown = (list ?? []).filter((c) => !q || `${c.code} ${c.name} ${c.phone} ${c.addr}`.toLowerCase().includes(q.toLowerCase()));
   return (
-    <div className="space-y-8">
-      <ErrBox e={users.error ?? orders.error} />
-      <section>
-        <h3 className="mb-3 font-display text-2xl">Buyers (from orders)</h3>
-        {byPhone.length === 0 ? <Empty>No orders yet.</Empty> : (
-          <div className="overflow-x-auto rounded-2xl border border-forest-900/10 bg-white"><table className="w-full text-sm"><thead className="bg-cream-100 text-left text-xs uppercase text-muted"><tr><th className="p-3">Name</th><th className="p-3">Phone</th><th className="p-3">City</th><th className="p-3">Orders</th><th className="p-3">Total</th><th className="p-3">Last order</th></tr></thead>
-            <tbody>{byPhone.map((c) => <tr key={c.phone} className="border-t border-forest-900/5"><td className="p-3">{c.name}</td><td className="p-3">{c.phone}</td><td className="p-3">{c.city}</td><td className="p-3">{c.count}</td><td className="p-3 font-bold">{rs(c.total)}</td><td className="p-3 text-xs">{c.last && new Date(c.last).toLocaleDateString("en-PK")}</td></tr>)}</tbody></table></div>
-        )}
-      </section>
-      <section>
-        <h3 className="mb-3 font-display text-2xl">Registered accounts</h3>
-        {(users.rows ?? []).length === 0 ? <Empty>No registered accounts yet.</Empty> : <ul className="grid gap-2 md:grid-cols-2">{users.rows!.map((u) => <li key={u._id} className="card p-3 text-sm"><b>{u.displayName || "—"}</b> · {u.email}<br /><span className="text-xs text-muted">Last sign-in {u.lastLoginAt && new Date(u.lastLoginAt).toLocaleString("en-PK")}</span></li>)}</ul>}
-      </section>
+    <div>
+      <ErrBox e={error} />
+      {list === null ? <Loader2 className="mx-auto size-6 animate-spin" /> : list.length === 0 ? <Empty>No customers yet. Import your Google Sheet in <b>Records (Sheet)</b>.</Empty> : (
+        <>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><input className="field py-2 pl-9" placeholder="Search name, phone, address, code" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+            <span className="text-sm text-muted">{shown.length} customers · from the Sales sheet (website orders included)</span>
+          </div>
+          <div className="max-h-[70vh] overflow-auto rounded-2xl border border-forest-900/10 bg-white" data-lenis-prevent>
+            <table className="w-full text-sm">
+              <thead className="sticky top-0 bg-cream-100 text-left text-xs uppercase text-muted"><tr><th className="p-3">Code</th><th className="p-3">Name</th><th className="p-3">Phone</th><th className="p-3">Address</th><th className="p-3">Orders</th><th className="p-3">Total</th><th className="p-3">Last order</th></tr></thead>
+              <tbody>{shown.map((c) => (
+                <tr key={c.code + c.phone + c.name} className="border-t border-forest-900/5">
+                  <td className="p-3 font-mono text-xs">{c.code}</td>
+                  <td className="p-3 font-semibold">{c.name}{c.web && <span className="ml-2 rounded-full bg-gold-300/60 px-2 py-0.5 text-[10px] font-bold">WEB</span>}</td>
+                  <td className="p-3">{c.phone && <a className="underline" href={`https://wa.me/${c.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer">{c.phone}</a>}</td>
+                  <td className="max-w-[280px] p-3 text-xs">{c.addr}</td>
+                  <td className="p-3">{c.orders.size}</td>
+                  <td className="p-3 font-bold">{rs(c.total)}</td>
+                  <td className="p-3 text-xs">{c.last}</td>
+                </tr>))}</tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -273,53 +261,94 @@ function Content() {
       {(["heroEyebrow", "heroTitle", "heroSubtitle", "announcement"] as const).map((k) => (
         <div key={k}><label className="label" htmlFor={`ct-${k}`}>{k.replace(/([A-Z])/g, " $1")}</label>{k === "heroSubtitle" || k === "announcement" ? <textarea id={`ct-${k}`} rows={3} className="field" value={c[k]} onChange={(e) => setC({ ...c, [k]: e.target.value })} /> : <input id={`ct-${k}`} className="field" value={c[k]} onChange={(e) => setC({ ...c, [k]: e.target.value })} />}</div>
       ))}
+      <div><label className="label" htmlFor="ct-video">Our Story video (YouTube link)</label><input id="ct-video" className="field" placeholder="https://www.youtube.com/watch?v=…" value={c.storyVideo ?? ""} onChange={(e) => setC({ ...c, storyVideo: e.target.value.trim() })} /><p className="mt-1 text-xs text-muted">Shown on the Our Story page. Leave empty to hide.</p></div>
       <div className="flex items-center gap-4"><button className="btn btn-primary">Save content</button><span className="text-sm text-muted" role="status">{state}</span></div>
     </form>
   );
 }
 
-function Setup() {
-  const [report, setReport] = useState<string[] | null>(null);
-  const [busy, setBusy] = useState(false);
+function Overview({ go }: { go: (t: Tab) => void }) {
+  const { data, error } = useSales();
+  const { products } = useStore();
+  const stats = useMemo(() => {
+    if (!data) return null;
+    const C = salesCols(data.columns);
+    const orders = new Map<string, { id: string; name: string; date: string; status: string; value: number; web: boolean; i: number }>();
+    data.rows.forEach((r, i) => {
+      const id = r.v[C.id]; if (!id) return;
+      const e = orders.get(id) ?? { id, name: r.v[C.name] ?? "", date: r.v[C.date] ?? "", status: r.v[C.status] ?? "", value: 0, web: !!r.ref, i };
+      e.value += numOf(r.v[C.value]); e.i = Math.max(e.i, i);
+      orders.set(id, e);
+    });
+    const all = [...orders.values()];
+    const now = new Date();
+    const thisMonth = all.filter((o) => { const d = new Date(o.date); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+    return {
+      count: all.length,
+      revenue: all.filter((o) => !/cancel/i.test(o.status)).reduce((a, o) => a + o.value, 0),
+      month: thisMonth.reduce((a, o) => a + o.value, 0),
+      open: all.filter((o) => o.status && !/deliver|cancel/i.test(o.status)),
+      latest: all.sort((a, b) => b.i - a.i).slice(0, 8),
+    };
+  }, [data]);
+  const cards = stats ? [
+    { l: "Total orders", v: stats.count.toLocaleString("en-PK"), t: "records" as Tab },
+    { l: "Not yet delivered", v: stats.open.length, t: "records" as Tab },
+    { l: "Total sales (excl. cancelled)", v: rs(Math.round(stats.revenue)), t: "records" as Tab },
+    { l: "Products on website", v: products.length, t: "products" as Tab },
+  ] : [];
   return (
-    <div className="card max-w-2xl space-y-4 p-6">
-      <h3 className="font-display text-2xl">Import the original catalog into Firestore</h3>
-      <p className="text-sm text-muted">The original website keeps its 6 products, 2 categories and coupon codes inside its JavaScript — not in the database. This copies them verbatim into the storefront&apos;s own <code>storeProducts</code>, <code>storeCategories</code>, <code>storeCoupons</code> and <code>storeSettings</code> collections so you can manage them here.</p>
-      <ul className="list-disc pl-5 text-sm text-muted"><li>Never overwrites: any collection that already has documents is skipped.</li><li>Does not touch <code>orders</code> or your management app&apos;s <code>products</code> inventory.</li><li>Until this runs, the store keeps showing the original catalog.</li></ul>
-      <button type="button" disabled={busy} className="btn btn-primary" onClick={async () => { if (!confirm("Import the original catalog into empty Firestore collections?")) return; setBusy(true); try { const { seedFromLegacy } = await import("@/lib/catalog"); setReport(await seedFromLegacy()); } catch (e) { setReport([`Failed: ${(e as Error).message}`]); } finally { setBusy(false); } }}>{busy && <Loader2 className="size-4 animate-spin" />}Import original catalog</button>
-      {report && <ul className="rounded-xl bg-cream-100 p-4 text-sm">{report.map((r) => <li key={r}>• {r}</li>)}</ul>}
+    <div className="space-y-6">
+      <ErrBox e={error} />
+      {!stats ? <Loader2 className="mx-auto size-6 animate-spin" /> : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {cards.map((c) => <button type="button" key={c.l} onClick={() => go(c.t)} className="card p-5 text-left hover:shadow"><p className="label">{c.l}</p><p className="font-display text-3xl md:text-4xl">{c.v}</p></button>)}
+          </div>
+          <p className="text-sm text-muted">This month: <b>{rs(Math.round(stats.month))}</b></p>
+          <div className="card overflow-x-auto p-5"><p className="label">Latest orders (Sales sheet)</p>
+            {stats.latest.map((x) => <p key={x.id} className="flex min-w-[480px] justify-between gap-3 border-t border-forest-900/5 py-2 text-sm"><span className="font-mono">{x.id}{x.web && <span className="ml-2 rounded-full bg-gold-300/60 px-2 py-0.5 text-[10px] font-bold">WEB</span>}</span><span className="flex-1">{x.name}</span><span>{x.date}</span><span className="w-24">{x.status}</span><b>{rs(Math.round(x.value))}</b></p>)}
+            {stats.latest.length === 0 && <p className="text-sm text-muted">No orders yet.</p>}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function Overview({ go }: { go: (t: Tab) => void }) {
-  const { rows } = useCollection<OrderDoc>("orders", "createdAt");
-  const { products, live } = useStore();
-  const o = rows ?? [];
-  const active = o.filter((x) => !String(x.status).match(/cancel/i));
-  const revenue = active.reduce((a, x) => a + (x.total ?? 0), 0);
-  const pending = o.filter((x) => String(x.status).toLowerCase() === "pending").length;
-  const cards = [
-    { l: "Orders", v: o.length, t: "orders" as Tab },
-    { l: "Pending", v: pending, t: "orders" as Tab },
-    { l: "Order value (excl. cancelled)", v: rs(revenue), t: "orders" as Tab },
-    { l: "Products live", v: products.length, t: "products" as Tab },
-  ];
-  return (
-    <div className="space-y-6">
-      {!live && <p className="flex gap-2 rounded-xl bg-gold-300/40 p-3 text-sm"><AlertTriangle className="size-4 shrink-0" />The store is showing the built-in original catalog. Import it in <button type="button" className="font-bold underline" onClick={() => go("setup")}>Data setup</button> to manage products here.</p>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((c) => <button type="button" key={c.l} onClick={() => go(c.t)} className="card p-5 text-left hover:shadow"><p className="label">{c.l}</p><p className="font-display text-4xl">{rows === null ? "…" : c.v}</p></button>)}
-      </div>
-      <div className="card p-5"><p className="label">Latest orders</p>{o.slice(0, 6).map((x) => <p key={x._id} className="flex justify-between border-t border-forest-900/5 py-2 text-sm"><span className="font-mono">{x.orderId}</span><span>{x.customer?.fullName}</span><span className="capitalize">{String(x.status)}</span><b>{rs(x.total ?? 0)}</b></p>)}{o.length === 0 && <p className="text-sm text-muted">No orders yet.</p>}</div>
-    </div>
-  );
+function AdminSync() {
+  const [note, setNote] = useAdminSync();
+  if (!note) return null;
+  return <p role="status" className="mb-4 flex items-start justify-between gap-3 rounded-xl bg-sage-100 p-3 text-sm text-forest-800"><span>{note}</span><button type="button" onClick={() => setNote("")} className="font-bold">✕</button></p>;
+}
+
+/** Runs while the admin is open: puts the original catalog into the database if it is empty, and copies new website orders into the Sales sheet. */
+function useAdminSync() {
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    let unsub = () => {};
+    let alive = true;
+    (async () => {
+      const [{ db }, fs, catalog, sync] = await Promise.all([import("@/lib/firebase"), import("firebase/firestore"), import("@/lib/catalog"), import("@/lib/salesSync")]);
+      try {
+        const empty = (await fs.getDocs(fs.query(fs.collection(db(), catalog.COL.products), fs.limit(1)))).empty;
+        if (empty) { await catalog.seedFromLegacy(); if (alive) setNote("Your 6 products and 2 categories are now saved in the database."); }
+      } catch { /* ignore: shown in Products tab */ }
+      unsub = fs.onSnapshot(fs.collection(db(), "orders"), async (s) => {
+        if (!s.docs.some((d) => !d.data().salesSynced)) return;
+        try { const r = await sync.syncWebOrdersToSales(); if (r?.added && alive) setNote(`${r.added} new website order(s) added to the Sales sheet: ${r.orders.join(", ")}`); } catch (e) { if (alive) setNote(`Could not add website orders to Sales: ${(e as Error).message}`); }
+      });
+    })();
+    return () => { alive = false; unsub(); };
+  }, []);
+  return [note, setNote] as const;
 }
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
   const { categories } = useStore();
   const [tab, setTab] = useState<Tab>("overview");
+  const ready = !loading && !!user && isAdmin;
 
   if (loading) return <div className="grid min-h-screen place-items-center"><Loader2 className="size-8 animate-spin text-forest-700" /></div>;
   if (!user || !isAdmin)
@@ -349,17 +378,16 @@ export default function AdminPage() {
         </div>
       </aside>
       <main className="min-w-0 p-4 md:p-10">
-        <h1 className="mb-6 font-display text-4xl">{TABS.find((t) => t.k === tab)?.l}</h1>
+        {ready && <AdminSync />}
+        <h1 className="mb-6 font-display text-3xl md:text-4xl">{TABS.find((t) => t.k === tab)?.l}</h1>
         {tab === "overview" && <Overview go={setTab} />}
         {tab === "records" && <Records />}
-        {tab === "orders" && <Orders />}
         {tab === "products" && <Products categories={categories} />}
         {tab === "categories" && <Categories />}
         {tab === "offers" && <Offers />}
         {tab === "customers" && <Customers />}
         {tab === "inbox" && <InboxTab />}
         {tab === "content" && <Content />}
-        {tab === "setup" && <Setup />}
       </main>
     </div>
   );

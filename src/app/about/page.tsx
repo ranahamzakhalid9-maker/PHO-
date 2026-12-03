@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ABOUT, PROCESS } from "@/data/business";
 import { LEGACY_PRODUCTS } from "@/data/products";
 import { rs } from "@/lib/utils";
+import { StoryVideo } from "@/components/home/StoryVideo";
 
 export const metadata: Metadata = {
   title: "About Us & Sourcing Promise",
@@ -24,6 +25,7 @@ export default function AboutPage() {
           <Image src="/images/brand/farm-scene.webp" alt="Pure Harvest flour and ghee in a golden wheat field" fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover" />
         </div>
       </section>
+      <StoryVideo />
       <section className="bg-forest-950 py-20 text-cream-50 md:py-28">
         <div className="container-x grid gap-12 md:grid-cols-[1fr_1.2fr]">
           <div>

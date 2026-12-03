@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { Heart, Search, ShoppingBag, Truck, Menu } from "lucide-react";
 import { Logo } from "./Logo";
+import { Barkat } from "./Barkat";
 import { useCart } from "@/store/cart";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
@@ -114,10 +115,11 @@ export function Navbar() {
             <Link href="/track" className={cn(iconBtn, "hidden sm:grid")} aria-label="Track your order" title="Track order">
               <Truck className="size-[19px]" />
             </Link>
+            <Barkat />
             <button
               type="button"
               onClick={() => openDrawer(true)}
-              className="relative ml-1 flex h-11 items-center gap-2 rounded-full bg-forest-800 pl-4 pr-3 text-cream-50 transition-colors hover:bg-forest-700"
+              className="relative flex h-11 items-center gap-2 rounded-full bg-forest-800 pl-4 pr-3 text-cream-50 transition-colors hover:bg-forest-700"
               aria-label={`Open cart (${hydrated ? count : 0} items)`}
             >
               <ShoppingBag className="size-[18px]" />
