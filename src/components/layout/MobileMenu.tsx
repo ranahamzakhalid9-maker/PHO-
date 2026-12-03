@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, Heart, User, MessageCircle } from "lucide-react";
+import { X, Heart, Truck, MessageCircle } from "lucide-react";
 import { NAV } from "./Navbar";
 import { BUSINESS, WA_MESSAGES } from "@/data/business";
 import { waLink } from "@/lib/whatsapp";
@@ -60,7 +60,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
           </nav>
           <motion.div className="grid grid-cols-3 gap-2 p-5" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
             <Link href="/wishlist" onClick={onClose} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-3 text-xs"><Heart className="size-5" />Wishlist</Link>
-            <Link href="/account" onClick={onClose} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-3 text-xs"><User className="size-5" />Account</Link>
+            <Link href="/track" onClick={onClose} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-3 text-xs"><Truck className="size-5" />Track order</Link>
             <a href={waLink(WA_MESSAGES.general)} target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 rounded-2xl bg-gold-400 py-3 text-xs font-bold text-forest-950"><MessageCircle className="size-5" />WhatsApp</a>
           </motion.div>
           <p className="px-5 pb-6 text-center text-xs text-cream-50/50">{BUSINESS.phoneDisplay} · {BUSINESS.deliveryScope}</p>

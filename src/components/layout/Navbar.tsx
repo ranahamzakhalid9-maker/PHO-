@@ -3,12 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { Heart, Search, ShoppingBag, User, Menu } from "lucide-react";
+import { Heart, Search, ShoppingBag, Truck, Menu } from "lucide-react";
 import { Logo } from "./Logo";
 import { useCart } from "@/store/cart";
 import { useWishlist } from "@/store/wishlist";
 import { useHydrated } from "@/lib/hooks";
-import { useAuth } from "@/components/providers/AuthProvider";
 import { cn } from "@/lib/utils";
 import { SearchOverlay } from "./SearchOverlay";
 import { MobileMenu } from "./MobileMenu";
@@ -50,7 +49,6 @@ export function Navbar() {
   const count = useCart((s) => s.lines.reduce((a, l) => a + l.quantity, 0));
   const openDrawer = useCart((s) => s.openDrawer);
   const wish = useWishlist((s) => s.ids.length);
-  const { user } = useAuth();
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -113,13 +111,8 @@ export function Navbar() {
               <Heart className="size-[19px]" />
               {hydrated && wish > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-gold-500" />}
             </Link>
-            <Link href="/account" className={cn(iconBtn, "hidden sm:grid")} aria-label={user ? "My account" : "Sign in"}>
-              {user?.photoURL ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.photoURL} alt="" className="size-7 rounded-full object-cover" referrerPolicy="no-referrer" />
-              ) : (
-                <User className="size-[19px]" />
-              )}
+            <Link href="/track" className={cn(iconBtn, "hidden sm:grid")} aria-label="Track your order" title="Track order">
+              <Truck className="size-[19px]" />
             </Link>
             <button
               type="button"

@@ -26,7 +26,6 @@ export default function TrackPage() {
           <button className="btn btn-primary"><Search className="size-4" />Track</button>
         </form>
         {err && <p id="oid-err" className="mt-3 text-center text-sm font-semibold text-destructive">{err}</p>}
-        <p className="mt-6 text-center text-sm text-muted">Signed in? Your full order history is in <a href="/account" className="font-bold text-forest-700 underline">My Account</a>.</p>
       </div>
     </>
   );

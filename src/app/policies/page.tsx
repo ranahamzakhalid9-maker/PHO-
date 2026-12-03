@@ -37,7 +37,7 @@ export default function PoliciesPage() {
           <p>Our store displays a <b>7-Day Return Guarantee</b>. For a return or any issue with your order, please contact us on WhatsApp at <a className="font-bold underline" href={waLink("Assalam-o-Alaikum, I need help with a return for my Pure Harvest order.")} target="_blank" rel="noopener noreferrer">{BUSINESS.phoneLocal}</a> or email <a className="font-bold underline" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> with your order ID.</p>
         </S>
         <S id="privacy" title="Your data">
-          <p>When you place an order we store the details needed to deliver it — your name, phone number, delivery address, optional email and the items ordered — so our team can confirm, dispatch and support your order. If you sign in, your orders are linked to your account so you can see your order history.</p>
+          <p>When you place an order we store the details needed to deliver it — your name, phone number, delivery address, optional email and the items ordered — so our team can confirm, dispatch and support your order. You can check your order status anytime on the Track Order page using your order ID.</p>
           <p>Your cart, wishlist and (if you choose) saved delivery address are stored in your browser on this device. Questions about your data: {BUSINESS.email}.</p>
         </S>
       </div>

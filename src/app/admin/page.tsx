@@ -327,7 +327,7 @@ export default function AdminPage() {
           <ShieldAlert className="mx-auto size-12 text-forest-700" />
           <h1 className="mt-4 font-display text-4xl">Admins only</h1>
           <p className="mt-3 text-sm text-muted">{user ? <>Signed in as {user.email}, but this account is not an administrator. An owner must add a document with ID <code className="rounded bg-cream-100 px-1">{user.uid}</code> to the <code>admins</code> collection in the Firebase console.</> : "Sign in with your administrator account."}</p>
-          {user ? <Link href="/account" className="btn btn-primary mt-6">Back to account</Link> : <AdminLogin />}
+          {user ? <Link href="/" className="btn btn-primary mt-6">Back to store</Link> : <AdminLogin />}
         </div>
       </div>
     );

@@ -66,7 +66,6 @@ export function Footer() {
               { label: "FAQ", href: "/faq" },
               { label: "Contact Us", href: "/contact" },
               { label: "Track Order", href: "/track" },
-              { label: "My Account", href: "/account" },
             ],
           },
           {
