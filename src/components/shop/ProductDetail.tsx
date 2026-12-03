@@ -77,7 +77,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
         <nav aria-label="Breadcrumb" className="mb-8 text-xs font-semibold text-muted">
           <Link href="/" className="hover:text-forest-800">Home</Link> / <Link href="/shop" className="hover:text-forest-800">Shop</Link> / <Link href={`/shop?category=${p.categorySlug}`} className="hover:text-forest-800">{p.category}</Link> / <span className="text-forest-800" aria-current="page">{p.name}</span>
         </nav>
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           {/* media */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <div className="relative aspect-square overflow-hidden rounded-[36px] bg-[radial-gradient(circle_at_50%_35%,#fbf8f1,#e7dfca)]" data-lenis-prevent={mode === "3d" ? true : undefined}>
