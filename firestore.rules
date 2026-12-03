@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// PROPOSED rules for project `pureharvest-online-store`.
+// ⚠️ NOT deployed automatically. Before deploying, confirm the CRM app (pure-harvest-managment)
+// signs in with an account listed in /admins — otherwise these rules will block its order reads.
+// See MIGRATION.md → "Security".
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isEmail(v) { return v is string && v.size() < 200 && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
+
+    // ---------- public catalog (read-only for shoppers) ----------
+    match /products/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /coupons/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id}   { allow read: if true; allow write: if isAdmin(); }
+
+    // ---------- admin registry (managed in Firebase console only) ----------
+    match /admins/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // ---------- customer profiles ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'lastLoginAt', 'phone', 'address', 'city']);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- inbound forms ----------
+    match /subscribers/{id} {
+      allow create: if isEmail(request.resource.data.email) && request.resource.data.keys().hasOnly(['email', 'createdAt', 'source']);
+      allow read, update, delete: if isAdmin();
+    }
+    match /messages/{id} {
+      allow create: if request.resource.data.message is string && request.resource.data.message.size() < 4000
+        && request.resource.data.name is string && request.resource.data.name.size() < 120
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- orders (legacy schema preserved) ----------
+    function validOrder() {
+      let d = request.resource.data;
+      return d.status == 'pending'
+        && d.source == 'pure-harvest-storefront'
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 50
+        && d.subtotal is number && d.subtotal > 0
+        && d.deliveryPrice in [150, 250]
+        && d.deliveryMethod in ['standard', 'express']
+        && ((d.deliveryMethod == 'standard' && d.deliveryPrice == 150) || (d.deliveryMethod == 'express' && d.deliveryPrice == 250))
+        && d.discountAmount is number && d.discountAmount >= 0 && d.discountAmount <= d.subtotal * 0.5
+        && d.total == d.subtotal + d.deliveryPrice - d.discountAmount
+        && d.paymentMethod in ['cod', 'wallet']
+        && d.paymentStatus in ['unpaid', 'awaiting_wallet_payment']
+        && d.customer.fullName is string && d.customer.fullName.size() > 1
+        && d.customer.phone is string && d.customer.phone.size() >= 10
+        && d.customer.city in ['Islamabad', 'Rawalpindi']
+        && (d.userId == null || (signedIn() && d.userId == request.auth.uid));
+    }
+
+    match /orders/{id} {
+      allow create: if validOrder() && !exists(/databases/$(database)/documents/orders/$(id));
+      // Single-document reads by unguessable order ID power guest order tracking.
+      allow get: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || resource.data.publicTracking == true;
+      allow list: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
