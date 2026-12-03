@@ -19,7 +19,7 @@ export default function FaqPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <PageHeader eyebrow="Got Questions?" title="Frequently Asked Questions" crumbs={[{ label: "FAQ" }]} />
+      <PageHeader image="/images/lifestyle/wheat-sky.webp" eyebrow="Got Questions?" title="Frequently Asked Questions" crumbs={[{ label: "FAQ" }]} />
       <div className="container-x py-16 md:py-24"><FaqList /></div>
     </>
   );

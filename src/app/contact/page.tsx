@@ -20,7 +20,7 @@ export default function ContactPage() {
   ];
   return (
     <>
-      <PageHeader eyebrow="We Are Here To Help" title="Contact Pure Harvest Organics" intro="We deliver exclusively across Islamabad & Rawalpindi. Have questions about our harvest, delivery schedule, or custom orders? Reach out directly via WhatsApp!" crumbs={[{ label: "Contact" }]} />
+      <PageHeader image="/images/lifestyle/green-fields.webp" eyebrow="We Are Here To Help" title="Contact Pure Harvest Organics" intro="We deliver exclusively across Islamabad & Rawalpindi. Have questions about our harvest, delivery schedule, or custom orders? Reach out directly via WhatsApp!" crumbs={[{ label: "Contact" }]} />
       <div className="container-x grid grid-cols-1 gap-10 py-16 lg:grid-cols-[1fr_1.2fr] md:py-24">
         <ul className="space-y-4">
           {items.map(({ I, t, d, s, href }) => (

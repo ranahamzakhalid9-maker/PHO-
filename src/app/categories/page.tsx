@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function CategoriesPage() {
   return (
     <>
-      <PageHeader eyebrow="Our Categories" title="Shop by Category" intro="Explore our wide range of 100% organic products, carefully selected for you." crumbs={[{ label: "Categories" }]} />
+      <PageHeader image="/images/lifestyle/wheat-grains.webp" eyebrow="Our Categories" title="Shop by Category" intro="Explore our wide range of 100% organic products, carefully selected for you." crumbs={[{ label: "Categories" }]} />
       <Categories />
     </>
   );

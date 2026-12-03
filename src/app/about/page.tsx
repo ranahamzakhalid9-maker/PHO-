@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHeader eyebrow="About Pure Harvest Organics" title="Pure Food. Honest Sourcing. A Better Harvest." crumbs={[{ label: "Our Story" }]} />
+      <PageHeader image="/images/lifestyle/wheat-field-sunrise.webp" eyebrow="About Pure Harvest Organics" title="Pure Food. Honest Sourcing. A Better Harvest." crumbs={[{ label: "Our Story" }]} />
       <section className="container-x grid grid-cols-1 gap-12 py-20 md:grid-cols-2 md:py-28">
         <div className="space-y-6 text-lg leading-relaxed text-forest-900/80">
           {ABOUT.intro.map((t) => <p key={t}>{t}</p>)}

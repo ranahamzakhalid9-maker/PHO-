@@ -1,3 +1,4 @@
+import { FieldToTable } from "@/components/home/FieldToTable";
 import { Hero } from "@/components/home/Hero";
 import { BrandStory, Marquee } from "@/components/home/BrandStory";
 import { Categories } from "@/components/home/Categories";
@@ -15,6 +16,7 @@ export default function Home() {
       <BrandStory />
       <Categories />
       <Featured />
+      <FieldToTable />
       <Signature />
       <WhyUs />
       <Offers />

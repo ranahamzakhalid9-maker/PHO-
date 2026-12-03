@@ -10,7 +10,7 @@ export default function TrackPage() {
   const [err, setErr] = useState("");
   return (
     <>
-      <PageHeader eyebrow="Order Tracking" title="Track your harvest" intro="Enter the order ID from your confirmation (e.g. PHO-2026-XXXXXXXX) to see its live status." crumbs={[{ label: "Track Order" }]} />
+      <PageHeader image="/images/lifestyle/wheat-sunlit.webp" eyebrow="Order Tracking" title="Track your harvest" intro="Enter the order ID from your confirmation (e.g. PHO-2026-XXXXXXXX) to see its live status." crumbs={[{ label: "Track Order" }]} />
       <div className="container-x py-16">
         <form
           className="card mx-auto flex max-w-xl flex-col gap-3 p-6 sm:flex-row"

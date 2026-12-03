@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   return (
     <>
-      <PageHeader eyebrow="The Shop" title="All Available Harvest" intro="Explore our freshly milled chakki flours and pure Desi Ghee — 100% natural and unadulterated." crumbs={[{ label: "Shop" }]} />
+      <PageHeader image="/images/lifestyle/wheat-soft.webp" eyebrow="The Shop" title="All Available Harvest" intro="Explore our freshly milled chakki flours and pure Desi Ghee — 100% natural and unadulterated." crumbs={[{ label: "Shop" }]} />
       <Suspense fallback={<div className="container-x py-24 text-center text-muted">Loading products…</div>}>
         <ShopView />
       </Suspense>
