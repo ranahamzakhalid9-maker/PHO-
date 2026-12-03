@@ -3,6 +3,7 @@
  * Keeps the imported "Sales" sheet as the single order register.
  * Every website order is appended to records/sales in the sheet's own format
  * (one row per product, numeric Order ID / Customer Code continuing the sheet's sequence).
+ * An order is added once the admin confirms it (status beyond "pending"; never if cancelled first).
  * Runs in the admin's browser (only admins may write records). Each order is marked
  * `salesSynced` so it is never added twice.
  */
@@ -40,6 +41,9 @@ export const sheetPhone = (p: string) => {
   return d.startsWith("0") ? `92${d.slice(1)}` : d;
 };
 
+/** Only confirmed (or later) orders belong in the Sales sheet. */
+export const readyForSales = (status: unknown) => !["pending", "cancelled", ""].includes(String(status ?? "").toLowerCase());
+
 export type SyncResult = { added: number; orders: string[] };
 
 let running = false;
@@ -60,7 +64,7 @@ export async function syncWebOrdersToSales(): Promise<SyncResult | null> {
 
     const orders = (await getDocs(collection(db(), "orders"))).docs
       .map((d) => ({ ...(d.data() as OrderDoc & { salesSynced?: boolean }), _id: d.id }))
-      .filter((o) => !o.salesSynced && Array.isArray(o.items) && o.items.length)
+      .filter((o) => !o.salesSynced && readyForSales(o.status) && Array.isArray(o.items) && o.items.length)
       .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
     if (!orders.length) return { added: 0, orders: [] };
 

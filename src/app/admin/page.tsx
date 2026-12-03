@@ -3,17 +3,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, orderBy, query, updateDoc, doc, deleteDoc } from "firebase/firestore";
-import { AlertTriangle, BarChart3, Boxes, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store, Sheet } from "lucide-react";
+import { AlertTriangle, BarChart3, Boxes, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store, Sheet, BellRing } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductEditor, blankProduct } from "@/components/admin/ProductEditor";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { Records } from "@/components/admin/Records";
+import { OrdersBoard, useOrders } from "@/components/admin/OrdersBoard";
 import { cn, rs } from "@/lib/utils";
 import type { Category, Coupon, Product, SiteContent } from "@/lib/types";
 
-type Tab = "overview" | "records" | "products" | "categories" | "offers" | "customers" | "inbox" | "content";
+type Tab = "orders" | "overview" | "records" | "products" | "categories" | "offers" | "customers" | "inbox" | "content";
 const TABS: { k: Tab; l: string; I: typeof Package }[] = [
+  { k: "orders", l: "Today's Orders", I: BellRing },
   { k: "overview", l: "Overview", I: BarChart3 },
   { k: "records", l: "Sales & Records", I: Sheet },
   { k: "products", l: "Products", I: Boxes },
@@ -316,6 +318,18 @@ function Overview({ go }: { go: (t: Tab) => void }) {
   );
 }
 
+/** Number of website orders waiting to be confirmed (shown on the menu and in the browser tab). */
+function NewBadge() {
+  const { orders } = useOrders();
+  const n = (orders ?? []).filter((o) => o.status === "pending").length;
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = n ? `(${n}) ${base}` : base;
+  }, [n]);
+  if (!n) return null;
+  return <span className="ml-auto rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white">{n} new</span>;
+}
+
 function AdminSync() {
   const [note, setNote] = useAdminSync();
   if (!note) return null;
@@ -335,8 +349,8 @@ function useAdminSync() {
         if (empty) { await catalog.seedFromLegacy(); if (alive) setNote("Your 6 products and 2 categories are now saved in the database."); }
       } catch { /* ignore: shown in Products tab */ }
       unsub = fs.onSnapshot(fs.collection(db(), "orders"), async (s) => {
-        if (!s.docs.some((d) => !d.data().salesSynced)) return;
-        try { const r = await sync.syncWebOrdersToSales(); if (r?.added && alive) setNote(`${r.added} new website order(s) added to the Sales sheet: ${r.orders.join(", ")}`); } catch (e) { if (alive) setNote(`Could not add website orders to Sales: ${(e as Error).message}`); }
+        if (!s.docs.some((d) => !d.data().salesSynced && sync.readyForSales(d.data().status))) return;
+        try { const r = await sync.syncWebOrdersToSales(); if (r?.added && alive) setNote(`${r.added} confirmed order(s) added to the Sales sheet: ${r.orders.join(", ")}`); } catch (e) { if (alive) setNote(`Could not add website orders to Sales: ${(e as Error).message}`); }
       });
     })();
     return () => { alive = false; unsub(); };
@@ -347,7 +361,7 @@ function useAdminSync() {
 export default function AdminPage() {
   const { user, isAdmin, loading } = useAuth();
   const { categories } = useStore();
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("orders");
   const ready = !loading && !!user && isAdmin;
 
   if (loading) return <div className="grid min-h-screen place-items-center"><Loader2 className="size-8 animate-spin text-forest-700" /></div>;
@@ -369,7 +383,7 @@ export default function AdminPage() {
         <p className="px-3 py-4 font-display text-2xl">Pure Harvest <span className="block text-xs font-sans font-bold uppercase tracking-widest text-gold-300">Admin</span></p>
         <nav className="flex gap-1 overflow-x-auto md:flex-col" aria-label="Admin sections">
           {TABS.map(({ k, l, I }) => (
-            <button key={k} type="button" onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined} className={cn("flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold", tab === k ? "bg-gold-400 text-forest-950" : "text-cream-50/75 hover:bg-white/5")}><I className="size-4" />{l}</button>
+            <button key={k} type="button" onClick={() => setTab(k)} aria-current={tab === k ? "page" : undefined} className={cn("flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold", tab === k ? "bg-gold-400 text-forest-950" : "text-cream-50/75 hover:bg-white/5")}><I className="size-4" />{l}{k === "orders" && <NewBadge />}</button>
           ))}
         </nav>
         <div className="mt-6 hidden space-y-2 border-t border-white/10 pt-4 text-sm md:block">
@@ -380,6 +394,7 @@ export default function AdminPage() {
       <main className="min-w-0 p-4 md:p-10">
         {ready && <AdminSync />}
         <h1 className="mb-6 font-display text-3xl md:text-4xl">{TABS.find((t) => t.k === tab)?.l}</h1>
+        {tab === "orders" && <OrdersBoard />}
         {tab === "overview" && <Overview go={setTab} />}
         {tab === "records" && <Records />}
         {tab === "products" && <Products categories={categories} />}
