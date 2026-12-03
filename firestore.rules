@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// PROPOSED rules for project `pureharvest-online-store`.
+// Rules for project `pho-840f1` (new storefront).
 // ⚠️ NOT deployed automatically. Before deploying, confirm the CRM app (pure-harvest-managment)
 // signs in with an account listed in /admins — otherwise these rules will block its order reads.
 // See MIGRATION.md → "Security".
@@ -20,6 +20,12 @@ service cloud.firestore {
     match /storeSettings/{id}   { allow read: if true; allow write: if isAdmin(); }
     // Management app (CRM) inventory: contains purchase prices, so not public. Admins only.
     match /products/{id}        { allow read, write: if isAdmin(); }
+
+    // ---------- business records imported from Google Sheets (admin only) ----------
+    match /records/{table} {
+      allow read, write: if isAdmin();
+      match /rows/{row} { allow read, write: if isAdmin(); }
+    }
 
     // ---------- admin registry (managed in Firebase console only) ----------
     match /admins/{uid} {

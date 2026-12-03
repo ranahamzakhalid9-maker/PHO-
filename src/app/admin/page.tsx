@@ -3,19 +3,21 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, orderBy, query, updateDoc, doc, deleteDoc } from "firebase/firestore";
-import { AlertTriangle, BarChart3, Boxes, Database, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store } from "lucide-react";
+import { AlertTriangle, BarChart3, Boxes, Database, FileText, Inbox, Loader2, LogOut, Package, Pencil, Plus, Search, ShieldAlert, Tag, Trash2, Users, LayoutGrid, Store, Sheet } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStore } from "@/components/providers/StoreProvider";
 import { ProductEditor, blankProduct } from "@/components/admin/ProductEditor";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { Records } from "@/components/admin/Records";
 import { cn, rs } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
 import type { Category, Coupon, OrderDoc, Product, SiteContent } from "@/lib/types";
 
-type Tab = "overview" | "orders" | "products" | "categories" | "offers" | "customers" | "inbox" | "content" | "setup";
+type Tab = "overview" | "records" | "orders" | "products" | "categories" | "offers" | "customers" | "inbox" | "content" | "setup";
 const TABS: { k: Tab; l: string; I: typeof Package }[] = [
   { k: "overview", l: "Overview", I: BarChart3 },
-  { k: "orders", l: "Orders", I: Package },
+  { k: "records", l: "Records (Sheet)", I: Sheet },
+  { k: "orders", l: "Website orders", I: Package },
   { k: "products", l: "Products", I: Boxes },
   { k: "categories", l: "Categories", I: LayoutGrid },
   { k: "offers", l: "Offers", I: Tag },
@@ -346,9 +348,10 @@ export default function AdminPage() {
           <button type="button" onClick={async () => { const [{ signOut }, { auth }] = await Promise.all([import("firebase/auth"), import("@/lib/firebase")]); await signOut(auth()); }} className="flex items-center gap-2 px-3 py-2 text-cream-50/75 hover:text-cream-50"><LogOut className="size-4" />Sign out</button>
         </div>
       </aside>
-      <main className="p-4 md:p-10">
+      <main className="min-w-0 p-4 md:p-10">
         <h1 className="mb-6 font-display text-4xl">{TABS.find((t) => t.k === tab)?.l}</h1>
         {tab === "overview" && <Overview go={setTab} />}
+        {tab === "records" && <Records />}
         {tab === "orders" && <Orders />}
         {tab === "products" && <Products categories={categories} />}
         {tab === "categories" && <Categories />}
