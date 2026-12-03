@@ -98,7 +98,7 @@ function AuthForm() {
           <div><label htmlFor="em" className="label">Email address</label><input id="em" type="email" required className="field" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
           {mode !== "reset" && <div><label htmlFor="pw" className="label">Password</label><input id="pw" type="password" required minLength={6} className="field" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "register" ? "new-password" : "current-password"} /></div>}
           {msg && <p role={msg.type === "err" ? "alert" : "status"} className={cn("rounded-xl p-3 text-sm font-semibold", msg.type === "err" ? "bg-destructive/10 text-destructive" : "bg-sage-100 text-forest-700")}>{msg.text}</p>}
-          <button disabled={busy} className="btn btn-primary w-full">{busy && <Loader2 className="size-4 animate-spin" />}{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</button>
+          <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy && <Loader2 className="size-4 animate-spin" />}{mode === "register" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}</button>
         </form>
         <div className="mt-5 flex flex-wrap justify-between gap-2 text-sm">
           {mode === "signin" ? (

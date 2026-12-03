@@ -5,9 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, Html } from "@react-three/drei";
 import { GheeJar, Grains, Pouch, TEXTURES, type PouchSlug } from "./models";
 
-export function has3DModel(slug: string) {
-  return slug === "premium-desi-ghee" || slug in TEXTURES;
-}
+export { has3DModel } from "./textures";
 
 function Loader() {
   return (

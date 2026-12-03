@@ -14,7 +14,7 @@ import { useAddToCart } from "./useAddToCart";
 import { QtyStepper } from "./CartPieces";
 import { ProductCard } from "./ProductCard";
 import { QuickView } from "./QuickView";
-import { has3DModel } from "@/components/three/ProductViewer3D";
+import { has3DModel } from "@/components/three/textures";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/lib/types";
 

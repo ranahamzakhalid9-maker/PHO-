@@ -6,15 +6,8 @@ import * as THREE from "three";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 
-export const TEXTURES = {
-  "premium-desi-wheat-flour": "/images/tex/premium-desi-wheat-flour.jpg",
-  "desi-white-wheat-flour": "/images/tex/desi-white-wheat-flour.jpg",
-  "stone-grounded-wheat-flour": "/images/tex/stone-grounded-wheat-flour.jpg",
-  "brown-white-mixed-wheat-flour": "/images/tex/brown-white-mixed-wheat-flour.jpg",
-  "premium-multigrain-flour": "/images/tex/premium-multigrain-flour.jpg",
-  ghee: "/images/tex/ghee-label.jpg",
-} as const;
-export type PouchSlug = Exclude<keyof typeof TEXTURES, "ghee">;
+import { TEXTURES, type PouchSlug } from "./textures";
+export { TEXTURES, type PouchSlug };
 
 /** Pillow-pouch half: a subdivided plane pushed outward with a soft superellipse falloff. */
 function makePouchHalf(w: number, h: number, bulge: number, side: 1 | -1) {
