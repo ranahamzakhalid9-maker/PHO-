@@ -89,7 +89,7 @@ function useSfx(muted: boolean) {
   );
 }
 
-/* voice: short pre-recorded ElevenLabs clips (Pakistani Urdu male voice), one per compliment.
+/* voice: short pre-recorded clips (the shop's own recordings), one per compliment.
  * Static mp3 files, so the site never depends on a live voice service. Off until the shopper unmutes. */
 function useVoice(muted: boolean, lang: Lang) {
   const [talking, setTalking] = useState(false);
@@ -153,12 +153,14 @@ export function BarkatBuddy() {
   const poseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastRec = useRef(0);
-  const sfx = useSfx(muted);
-  const { speak, talking } = useVoice(muted, lang);
+  const hiddenRoute = pathname.startsWith("/checkout") || pathname.startsWith("/admin");
+  // closed (or not shown on this page) means silent too: never a voice without Barkat Chacha on screen
+  const silent = muted || closed || hiddenRoute;
+  const sfx = useSfx(silent);
+  const { speak, talking } = useVoice(silent, lang);
   const stateRef = useRef({ panel, pathname, lang, products, speak });
   stateRef.current = { panel, pathname, lang, products, speak };
 
-  const hiddenRoute = pathname.startsWith("/checkout") || pathname.startsWith("/admin");
   const productPage = /^\/shop\/[^/]+/.test(pathname);
   const home = pathname === "/";
   const T = (ur: string, en: string) => (lang === "en" ? en : ur);
