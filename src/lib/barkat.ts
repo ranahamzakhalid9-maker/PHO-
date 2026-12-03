@@ -26,14 +26,14 @@ export type Line = { pose: Pose; text: string; clip: ClipKey };
 const LINES: Record<ClipKey, { pose: Pose; ur: string; en: string }> = {
   greet: { pose: "wave", ur: "Assalam-o-Alaikum janab! Khush aamdeed!", en: "Assalam-o-Alaikum! Welcome!" },
   view: { pose: "wave", ur: "Wah janab! Bohat achha intikhab kiya hai!", en: "Wonderful! Excellent choice!" },
-  variant: { pose: "thumbs", ur: "Wah, kya baat hai janab!", en: "Nice pick!" },
+  variant: { pose: "thumbs", ur: "Wah, kya baat hai janab!", en: "Nice pick, dear!" },
   inc: { pose: "thumbs", ur: "Janab, ghar ka stock achha hona chahiye!", en: "A well-stocked home is a happy home!" },
-  add: { pose: "celebrate", ur: "Wah ji wah! Basket mein barkat aa gayi!", en: "Wonderful! Blessings in your basket!" },
+  add: { pose: "celebrate", ur: "Wah ji wah! Basket mein barkat aa gayi!", en: "Wonderful! Your basket is filled with blessings!" },
   multi: { pose: "thumbs", ur: "Janab, aapki shopping achhi ja rahi hai!", en: "Your shopping is going great!" },
   dec: { pose: "think", ur: "Koi baat nahi janab!", en: "No problem at all!" },
   remove: { pose: "ohno", ur: "Koi baat nahi janab, apni pasand se shopping karein.", en: "No problem, shop the way you like." },
-  empty: { pose: "ohno", ur: "Janab, basket abhi khaali hai! Chaliye kuch pasand karte hain.", en: "Your basket is empty! Let's find something you like." },
-  cart: { pose: "thumbs", ur: "Bohat khoob janab, achha basket bana hai!", en: "Lovely basket you've put together!" },
+  empty: { pose: "ohno", ur: "Janab, aapki basket abhi khaali hai! Chaliye, kuch pasand karte hain.", en: "Your basket is empty! Let's find something you like." },
+  cart: { pose: "thumbs", ur: "Bohat khoob janab, bari achhi basket banayi hai!", en: "Lovely! You've put together a great basket." },
   order: { pose: "celebrate", ur: "Mubarak ho janab! Pure Harvest Organics ka shukriya!", en: "Congratulations! Thank you for choosing Pure Harvest Organics!" },
 };
 
@@ -56,8 +56,8 @@ export function orderCelebration(lang: Lang, orderId?: string): Line {
   return { ...l, text: lang === "en" ? `Congratulations! Order ${orderId} is booked. Thank you!` : `Mubarak ho janab! Order ${orderId} book ho gaya. Shukriya!` };
 }
 
-/** Pre-recorded ElevenLabs voice clips (Pakistani Urdu male voice), one per line and language. */
-const MISSING_CLIPS = new Set(["en-order"]); // not recorded yet: text only
+/** Pre-recorded voice clips (supplied by the shop owner), one per line and language. */
+const MISSING_CLIPS = new Set<string>(); // clips not recorded yet: text only
 export const VOICE_CLIPS = (key: ClipKey, lang: Lang) => (MISSING_CLIPS.has(`${lang}-${key}`) ? null : `/audio/barkat/${lang}-${key}.mp3`);
 
 /* ---------------------------------------------------------------- live price maths */
