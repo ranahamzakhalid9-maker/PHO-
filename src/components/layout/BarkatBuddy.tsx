@@ -23,8 +23,8 @@ import { useAddToCart } from "@/components/shop/useAddToCart";
 import { ADDED_EVENT, type AddedDetail } from "./Barkat";
 import { PRICING } from "@/data/business";
 import {
-  answer, cartLine, greeting, orderCelebration, POSES, priceLine, quickQuestions, quoteLine, reaction, recommend, selectionQuote, tips,
-  type Answer, type DeliveryKind, type Lang, type Pose, type ReactionKind,
+  answer, line, orderCelebration, POSES, priceLine, quickQuestions, reaction, recommend, selectionQuote, tips, VOICE_CLIPS,
+  type Answer, type ClipKey, type DeliveryKind, type Lang, type Line, type Pose, type ReactionKind,
 } from "@/lib/barkat";
 import { cn, productThumb, rs } from "@/lib/utils";
 import type { CartLine } from "@/lib/types";
@@ -89,38 +89,23 @@ function useSfx(muted: boolean) {
   );
 }
 
-/* optional voice: the browser's own speech engine, a male voice when one exists. The site never needs it. */
-const MALE = /male|rishi|ravi|prabhat|madhur|hemant|daniel|george|arthur|aaron|fred|david|alex/i;
+/* voice: short pre-recorded ElevenLabs clips (Pakistani Urdu male voice), one per compliment.
+ * Static mp3 files, so the site never depends on a live voice service. Off until the shopper unmutes. */
 function useVoice(muted: boolean, lang: Lang) {
   const [talking, setTalking] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const speak = useCallback(
-    (text: string) => {
-      if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    (clip?: ClipKey) => {
+      if (muted || !clip || typeof window === "undefined") return;
       try {
-        const s = window.speechSynthesis;
-        s.cancel();
-        const clean = text
-          .replace(/Rs\.?\s?/g, lang === "en" ? "rupees " : "rupay ")
-          .replace(/×/g, lang === "en" ? " times " : " guna ")
-          .replace(/=/g, lang === "en" ? " equals " : " barabar ")
-          .replace(/[()]/g, ", ");
-        const u = new SpeechSynthesisUtterance(clean);
-        const voices = s.getVoices();
-        const order = ["en-IN", "en-PK", "ur-PK", "en-GB", "en-US"];
-        const byLang = (l: string) => voices.filter((v) => v.lang.replace("_", "-").toLowerCase() === l.toLowerCase());
-        let voice: SpeechSynthesisVoice | undefined;
-        for (const l of order) {
-          const vs = byLang(l);
-          voice = vs.find((v) => MALE.test(v.name) && !/female/i.test(v.name)) ?? vs[0];
-          if (voice) break;
-        }
-        if (voice) u.voice = voice;
-        u.lang = voice?.lang ?? "en-IN";
-        u.rate = 0.97;
-        u.pitch = 0.82; // a little deeper, warmer
-        u.onstart = () => setTalking(true);
-        u.onend = u.onerror = () => setTalking(false);
-        s.speak(u);
+        const src = VOICE_CLIPS(clip, lang);
+        if (!src) return;
+        audio.current?.pause();
+        const a = new Audio(src);
+        audio.current = a;
+        a.onplay = () => setTalking(true);
+        a.onended = a.onpause = a.onerror = () => setTalking(false);
+        void a.play().catch(() => setTalking(false)); // blocked autoplay or missing file: stay silent
       } catch {
         setTalking(false);
       }
@@ -128,8 +113,8 @@ function useVoice(muted: boolean, lang: Lang) {
     [muted, lang],
   );
   useEffect(() => {
-    if (muted && typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (muted) {
+      audio.current?.pause();
       setTalking(false);
     }
   }, [muted]);
@@ -206,13 +191,15 @@ export function BarkatBuddy() {
     poseTimer.current = setTimeout(() => setPose("idle"), ms);
   }, []);
   /** a short speech bubble (the panel already shows everything, so none while it's open) */
-  const say = useCallback((text: string, opts: { rec?: boolean; ms?: number } = {}) => {
-    stateRef.current.speak(text);
+  const say = useCallback((l: Line | null, opts: { rec?: boolean; ms?: number } = {}) => {
+    if (!l) return;
+    const text = l.text;
+    stateRef.current.speak(l.clip);
     if (stateRef.current.panel) return;
     const id = Date.now();
     setBubble({ id, text, rec: opts.rec });
     clearTimeout(bubbleTimer.current);
-    bubbleTimer.current = setTimeout(() => setBubble((b) => (b?.id === id ? null : b)), opts.ms ?? Math.min(9000, 3500 + text.length * 35));
+    bubbleTimer.current = setTimeout(() => setBubble((b) => (b?.id === id ? null : b)), opts.ms ?? (opts.rec ? 7000 : 4200));
   }, []);
 
   // react to real cart changes (adds, + / -, removes), wherever they happen
@@ -237,15 +224,15 @@ export function BarkatBuddy() {
       for (const b of prev.lines) if (!after.has(b.key)) ev = { kind: "remove", line: b };
       if (!s.lines.length && prev.lines.length) ev = { kind: "empty" };
       if (!ev) return;
-      const r = reaction(ev.kind, lg, ev.line ? `${ev.line.baseName ?? ev.line.name} (${ev.line.size})` : "");
+      const r = reaction(ev.kind, lg);
+      if (!r) return;
       const up = ev.kind === "add" || ev.kind === "multi" || ev.kind === "inc";
       act(r.pose, up ? 3000 : 2400);
       sfx(up ? "pop" : "down");
       if (up) setParty((n) => n + 1);
-      const t = cartTotals(s.lines, s.couponPercent, PRICING.delivery.standard);
       const showRec = (ev.kind === "add" || ev.kind === "multi") && Date.now() - lastRec.current > 120000;
       if (showRec) lastRec.current = Date.now();
-      say(r.text + cartLine(t, lg), { rec: showRec });
+      say(r, { rec: showRec });
     });
     return () => {
       unSub();
@@ -268,16 +255,13 @@ export function BarkatBuddy() {
     clearTimeout(viewTimer.current);
     const sel = viewing;
     viewTimer.current = setTimeout(() => {
-      if (document.documentElement.dataset.story === "on") return;
-      const lg = stateRef.current.lang;
-      const prod = stateRef.current.products.find((x) => x.id === sel.productId) ?? p;
-      const cart = useCart.getState();
-      const quote = selectionQuote(prod, sel.variantIndex, sel.qty, cart.lines, cart.couponPercent, "standard");
-      const r = reaction(kind, lg, prod.name);
+      // only compliments: a pack change or a bigger quantity, never a lecture on every click
+      if (kind === "qty" && p0 && sel.qty < p0.qty) return;
+      const r = reaction(kind, stateRef.current.lang);
+      if (!r) return;
       act(r.pose, 2600);
-      if (kind === "view") say(`${r.text} ${quoteLine(quote, lg)}`, { ms: 8000 });
-      else say(`${r.text} ${quoteLine(quote, lg)}${lg === "en" ? ` With your basket and standard delivery: ${rs(quote.withCart.total)}.` : ` Basket aur standard delivery mila kar: ${rs(quote.withCart.total)}.`}`);
-    }, kind === "view" ? 1200 : 550);
+      say(r);
+    }, kind === "view" ? 1200 : 700);
   }, [ready, viewing, products, act, say]);
   // leaving the product page: forget it, so coming back greets the product again
   useEffect(() => {
@@ -295,9 +279,9 @@ export function BarkatBuddy() {
       if (!wrap || !btn) return;
       const r = btn.getBoundingClientRect();
       // test his resting spot (ignore the current slide offset)
-      const shift = wrap.querySelector("[data-peek]") ? r.width * 0.62 : 0;
+      const shifted = !!wrap.querySelector("[data-peek]");
       const pts: [number, number][] = [];
-      for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.2, 0.55, 0.9]) pts.push([r.left - shift + r.width * fx, r.top + r.height * fy]);
+      for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.2, 0.55, 0.9]) pts.push(shifted ? [r.right - (r.width / 0.72) * (0.18 + 1 - fx), r.bottom - (r.height / 0.72) * (1 - fy)] : [r.left + r.width * fx, r.top + r.height * fy]);
       const hit = pts.some(([x, y]) =>
         document.elementsFromPoint(x, y).some((el) => {
           if (wrap.contains(el) || el.closest("[data-story-hide], header, [data-barkat-ignore]")) return false;
@@ -327,11 +311,10 @@ export function BarkatBuddy() {
   useEffect(() => {
     if (!ready || pathname !== "/cart") return;
     const t0 = setTimeout(() => {
-      const cart = useCart.getState();
-      const t = cartTotals(cart.lines, cart.couponPercent, PRICING.delivery.standard);
-      const r = reaction(t.count ? "cart" : "empty", stateRef.current.lang);
+      const r = reaction(useCart.getState().lines.length ? "cart" : "empty", stateRef.current.lang);
+      if (!r) return;
       act(r.pose, 2400);
-      say(r.text + cartLine(t, stateRef.current.lang));
+      say(r);
     }, 900);
     return () => clearTimeout(t0);
   }, [ready, pathname, act, say]);
@@ -359,7 +342,7 @@ export function BarkatBuddy() {
       act("celebrate", 4500);
       setParty((n) => n + 5);
       sfx("yay");
-      say(orderCelebration(stateRef.current.lang, d.orderId), { ms: 11000 });
+      say(orderCelebration(stateRef.current.lang, d.orderId), { ms: 8000 });
     };
     window.addEventListener("ph:order-placed", onOrder);
     return () => window.removeEventListener("ph:order-placed", onOrder);
@@ -372,13 +355,12 @@ export function BarkatBuddy() {
       if (sessionStorage.getItem("ph-barkat-hi") === "1") return;
     } catch {}
     const t = setTimeout(() => {
-      if (document.documentElement.dataset.story === "on") return; // not during the home intro
       try {
         sessionStorage.setItem("ph-barkat-hi", "1");
       } catch {}
       act("wave", 3200);
-      say(greeting(stateRef.current.lang), { ms: 6000 });
-    }, 3500);
+      say(line("greet", stateRef.current.lang));
+    }, 1200);
     return () => clearTimeout(t);
   }, [ready, closed, hiddenRoute, productPage, pathname, act, say]);
 
@@ -421,7 +403,6 @@ export function BarkatBuddy() {
       const viewed = viewing ? products.find((x) => x.id === viewing.productId) : undefined;
       const a = answer(t, products, lang, viewed);
       setChat((c) => [...c, { from: "uncle", text: a.text, link: a.link }]);
-      speak(a.text);
       act("thumbs", 1800);
     }, 600);
   };
@@ -437,7 +418,7 @@ export function BarkatBuddy() {
   };
   const toggleMute = () => {
     setMuted((m) => {
-      if (m) setTimeout(() => stateRef.current.speak(lang === "en" ? "Voice on. Hello!" : "Awaz on. Assalam-o-Alaikum janab!"), 50);
+      if (m) setTimeout(() => stateRef.current.speak("greet"), 50);
       return !m;
     });
   };
@@ -486,7 +467,7 @@ export function BarkatBuddy() {
 
   if (minimized)
     return (
-      <div className={pos} data-story-hide>
+      <div className={pos}>
         <button
           type="button"
           onClick={() => setMinimized(false)}
@@ -502,7 +483,7 @@ export function BarkatBuddy() {
 
   return (
     <>
-      <div ref={wrapRef} className={pos} data-story-hide>
+      <motion.div ref={wrapRef} className={pos} initial={reduce ? false : { opacity: 0, y: 60, scale: 0.6 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.5 }}>
         {/* speech bubble */}
         <AnimatePresence>
           {bubble && !panel && (
@@ -548,7 +529,7 @@ export function BarkatBuddy() {
         )}
 
         {/* the character */}
-        <div className={cn("group relative transition-[transform,opacity] duration-500 ease-[var(--ease-out-expo)]", peek && !panel && !bubble && "translate-x-[62%] opacity-90")} data-testid="barkat-body" data-peek={peek && !panel && !bubble ? "1" : undefined}>
+        <div className={cn("group relative transition-all duration-500 ease-[var(--ease-out-expo)]", peek && !panel && !bubble && "origin-bottom-right translate-x-[18%] scale-[0.72]")} data-testid="barkat-body" data-peek={peek && !panel && !bubble ? "1" : undefined}>
           <button
             ref={charRef}
             type="button"
@@ -606,7 +587,7 @@ export function BarkatBuddy() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* panel */}
       <AnimatePresence>
@@ -619,7 +600,7 @@ export function BarkatBuddy() {
             className={cn("fixed right-3 z-[46] flex w-[min(calc(100vw-24px),370px)] origin-bottom-right flex-col overflow-hidden rounded-3xl bg-cream-50 shadow-[0_30px_80px_-20px_rgba(13,58,36,0.6)] ring-1 ring-gold-300/70 md:right-6", panelPos)}
             role="dialog"
             aria-label={NAME}
-            data-story-hide
+            data-barkat-ignore
             data-testid="barkat-panel"
           >
             <div className="flex items-center gap-2 border-b border-forest-900/10 bg-gradient-to-r from-gold-100 to-cream-50 px-3 py-2">
@@ -669,7 +650,7 @@ export function BarkatBuddy() {
 
                   {/* the real basket */}
                   {lines.length === 0 ? (
-                    <p className="rounded-2xl bg-gold-100/70 p-3 text-forest-900">{reaction("empty", lang).text}</p>
+                    <p className="rounded-2xl bg-gold-100/70 p-3 text-forest-900">{line("empty", lang).text}</p>
                   ) : (
                     <section aria-label={T("Aap ka basket", "Your basket")}>
                       <p className="text-[11px] font-bold uppercase tracking-wide text-forest-700">{T("Aap ka basket", "Your basket")}</p>

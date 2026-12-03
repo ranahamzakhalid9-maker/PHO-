@@ -15,64 +15,50 @@ export const POSES: Pose[] = ["idle", "wave", "thumbs", "celebrate", "think", "o
 
 const L = (lang: Lang, ur: string, en: string) => (lang === "en" ? en : ur);
 
-/** pick a variant, avoiding the line he said last time (not repetitive) */
-let last = "";
-function pick(a: string[]) {
-  const pool = a.length > 1 ? a.filter((x) => x !== last) : a;
-  last = pool[Math.floor(Math.random() * pool.length)];
-  return last;
-}
-
-/* ---------------------------------------------------------------- reactions */
+/* ---------------------------------------------------------------- reactions
+ * Bubbles are short compliments only (one line). Numbers and details live in the panel.
+ * Each line has a matching pre-recorded ElevenLabs clip (see VOICE_CLIPS) so voice and text agree.
+ */
 export type ReactionKind = "add" | "inc" | "dec" | "remove" | "empty" | "multi" | "view" | "variant" | "qty" | "cart";
+export type ClipKey = "greet" | "view" | "variant" | "inc" | "add" | "multi" | "dec" | "remove" | "empty" | "cart" | "order";
+export type Line = { pose: Pose; text: string; clip: ClipKey };
 
-export function reaction(kind: ReactionKind, lang: Lang, name = ""): { pose: Pose; text: string } {
-  const n = name || L(lang, "yeh cheez", "this item");
-  const u = lang === "en";
-  switch (kind) {
-    case "view":
-      return {
-        pose: "wave",
-        text: u
-          ? pick([`Excellent choice! ${n}. Pick a pack size and quantity, and I'll tell you the total.`, `Quality matters! ${n}. Select the quantity and I'll work out the price.`])
-          : pick([`Wah janab! Bohat achha intikhab kiya hai! ${n}. Is product ki quantity select karein, main total bata deta hoon.`, `Janab, quality ka mamla hai. Pure Harvest ka intikhab karein! ${n}: kitni quantity chahiye aapko?`]),
-      };
-    case "variant":
-      return { pose: "think", text: u ? "Pack size changed. Here's the new price:" : "Pack size badal gaya. Naya hisaab yeh raha:" };
-    case "qty":
-      return { pose: "think", text: u ? "How many do you need? Your live total:" : "Kitni quantity chahiye aapko? Live hisaab:" };
-    case "add":
-      return {
-        pose: "celebrate",
-        text: u ? pick([`Wonderful! ${n} is in your basket.`, `Great pick! ${n} added.`]) : pick([`Wah ji wah! Basket mein barkat aa gayi! ${n} add ho gaya.`, `Wah ji wah! ${n} basket mein aa gaya. Basket mein barkat aa gayi!`]),
-      };
-    case "multi":
-      return { pose: "thumbs", text: u ? `Your shopping is going well! ${n} added too.` : `Janab, aapki shopping achhi ja rahi hai! ${n} bhi aa gaya.` };
-    case "inc":
-      return { pose: "thumbs", text: u ? pick([`A well-stocked home is a happy home! More ${n}.`, `More ${n}, good thinking!`]) : pick([`Janab, ghar ka stock achha hona chahiye! ${n} ki quantity barh gayi.`, `Janab, ghar ka stock achha hona chahiye! Aik aur ${n}.`]) };
-    case "dec":
-      return { pose: "think", text: u ? `No problem, ${n} reduced. Buy just what you need.` : `Koi baat nahi janab, ${n} kam kar diya. Jitni zaroorat, utna hi lein.` };
-    case "remove":
-      return { pose: "ohno", text: u ? "No problem, shop the way you like." : "Koi baat nahi janab, apni pasand se shopping karein." };
-    case "empty":
-      return { pose: "ohno", text: u ? "Your basket is empty right now! Let's find something you like." : "Janab, basket abhi khaali hai! Chaliye kuch pasand karte hain." };
-    case "cart":
-      return { pose: "thumbs", text: u ? "Here's your basket. Check it once and then go to checkout." : "Yeh raha aapka basket, janab. Aik nazar dekh lein, phir checkout." };
-  }
+const LINES: Record<ClipKey, { pose: Pose; ur: string; en: string }> = {
+  greet: { pose: "wave", ur: "Assalam-o-Alaikum janab! Khush aamdeed!", en: "Assalam-o-Alaikum! Welcome!" },
+  view: { pose: "wave", ur: "Wah janab! Bohat achha intikhab kiya hai!", en: "Wonderful! Excellent choice!" },
+  variant: { pose: "thumbs", ur: "Wah, kya baat hai janab!", en: "Nice pick!" },
+  inc: { pose: "thumbs", ur: "Janab, ghar ka stock achha hona chahiye!", en: "A well-stocked home is a happy home!" },
+  add: { pose: "celebrate", ur: "Wah ji wah! Basket mein barkat aa gayi!", en: "Wonderful! Blessings in your basket!" },
+  multi: { pose: "thumbs", ur: "Janab, aapki shopping achhi ja rahi hai!", en: "Your shopping is going great!" },
+  dec: { pose: "think", ur: "Koi baat nahi janab!", en: "No problem at all!" },
+  remove: { pose: "ohno", ur: "Koi baat nahi janab, apni pasand se shopping karein.", en: "No problem, shop the way you like." },
+  empty: { pose: "ohno", ur: "Janab, basket abhi khaali hai! Chaliye kuch pasand karte hain.", en: "Your basket is empty! Let's find something you like." },
+  cart: { pose: "thumbs", ur: "Bohat khoob janab, achha basket bana hai!", en: "Lovely basket you've put together!" },
+  order: { pose: "celebrate", ur: "Mubarak ho janab! Pure Harvest Organics ka shukriya!", en: "Congratulations! Thank you for choosing Pure Harvest Organics!" },
+};
+
+const KIND_CLIP: Record<ReactionKind, ClipKey | null> = { view: "view", variant: "variant", qty: "inc", add: "add", multi: "multi", inc: "inc", dec: "dec", remove: "remove", empty: "empty", cart: "cart" };
+
+export function line(key: ClipKey, lang: Lang): Line {
+  const l = LINES[key];
+  return { pose: l.pose, text: lang === "en" ? l.en : l.ur, clip: key };
 }
 
-export function greeting(lang: Lang) {
-  return lang === "en"
-    ? pick(["Assalam-o-Alaikum! I'm Barkat Chacha. Tap me for prices, totals or help.", "Welcome! Fresh chakki atta and desi ghee, all right here. Tap me if you need help."])
-    : pick(["Assalam-o-Alaikum janab! Main Barkat Chacha. Qeemat, hisaab ya madad chahiye to mujh par click karein.", "Khush aamdeed janab! Taaza chakki ka atta aur desi ghee, sab yahin milega."]);
+export function reaction(kind: ReactionKind, lang: Lang): Line | null {
+  const k = KIND_CLIP[kind];
+  return k ? line(k, lang) : null;
 }
 
-export function orderCelebration(lang: Lang, orderId?: string) {
-  const id = orderId ? ` (${orderId})` : "";
-  return lang === "en"
-    ? `Congratulations! Your order${id} has been placed successfully. Our team will confirm it with you soon. Thank you for choosing Pure Harvest Organics!`
-    : `Mubarak ho janab! Aapka order${id} successfully book ho gaya hai. Hamari team jald aap se confirm karegi. Pure Harvest Organics ka shukriya!`;
+/** The order compliment, with the real order number from the confirmed order. */
+export function orderCelebration(lang: Lang, orderId?: string): Line {
+  const l = line("order", lang);
+  if (!orderId) return l;
+  return { ...l, text: lang === "en" ? `Congratulations! Order ${orderId} is booked. Thank you!` : `Mubarak ho janab! Order ${orderId} book ho gaya. Shukriya!` };
 }
+
+/** Pre-recorded ElevenLabs voice clips (Pakistani Urdu male voice), one per line and language. */
+const MISSING_CLIPS = new Set(["en-order"]); // not recorded yet: text only
+export const VOICE_CLIPS = (key: ClipKey, lang: Lang) => (MISSING_CLIPS.has(`${lang}-${key}`) ? null : `/audio/barkat/${lang}-${key}.mp3`);
 
 /* ---------------------------------------------------------------- live price maths */
 export type DeliveryKind = keyof typeof PRICING.delivery;
@@ -90,15 +76,6 @@ export function selectionQuote(p: Product, variantIndex: number, qty: number, li
     ? lines.map((l) => (l.key === key ? { ...l, quantity: Math.min(99, l.quantity + qty) } : l))
     : [...lines, { key, productId: p.id, slug: p.slug, name: p.name, baseName: p.name, size, price: unit, originalPrice: unit, image: "", category: p.category, quantity: qty }];
   return { name: p.name, size, qty, unit, subtotal, inCart, withCart: cartTotals(projected, couponPercent, PRICING.delivery[delivery]) };
-}
-
-export function quoteLine(q: ReturnType<typeof selectionQuote>, lang: Lang) {
-  return L(lang, `${q.name} (${q.size}): ${q.qty} × ${rs(q.unit)} = ${rs(q.subtotal)}.`, `${q.name} (${q.size}): ${q.qty} × ${rs(q.unit)} = ${rs(q.subtotal)}.`);
-}
-
-export function cartLine(t: ReturnType<typeof cartTotals>, lang: Lang) {
-  if (!t.count) return "";
-  return L(lang, ` Basket: ${t.count} item, ${rs(t.subtotal)} + delivery ${rs(t.delivery)} = ${rs(t.total)}.`, ` Basket: ${t.count} items, ${rs(t.subtotal)} + delivery ${rs(t.delivery)} = ${rs(t.total)}.`);
 }
 
 /* ---------------------------------------------------------------- suggestions */
