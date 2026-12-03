@@ -17,9 +17,25 @@ import { CATEGORIES, LEGACY_COUPONS, DEFAULT_CONTENT } from "@/data/business";
 import type { Category, Coupon, Product, SiteContent } from "./types";
 
 /**
+ * Storefront collections. Deliberately separate from `products`, which belongs to the
+ * management/CRM app (inventory: sku, stock, purchasePrice…). The storefront never reads or writes it.
+ */
+export const COL = {
+  products: "storeProducts",
+  categories: "storeCategories",
+  coupons: "storeCoupons",
+  settings: "storeSettings",
+} as const;
+
+/** Only documents shaped like a storefront product (variants with prices + an image) are shown. */
+function isStorefrontProduct(d: Partial<Product>) {
+  return typeof d.name === "string" && Array.isArray(d.variants) && d.variants.length > 0 && d.variants.every((v) => typeof v?.price === "number" && v.price > 0) && typeof d.image === "string" && d.image.length > 0;
+}
+
+/**
  * Data source strategy (non-destructive):
- *  - The legacy site hard-codes its catalog in JS; Firestore has NO `products` collection yet.
- *  - We read Firestore `products` / `categories` / `coupons` / `settings/site` live.
+ *  - The legacy site hard-codes its catalog in JS. Firestore `products` is the CRM's inventory, NOT the shop catalog.
+ *  - We read the storefront's own collections (see COL) live.
  *  - If a collection is empty or unreadable we fall back to the verbatim legacy data.
  *  - Nothing is ever written automatically. Seeding happens only from /admin after explicit confirmation.
  */
@@ -45,10 +61,11 @@ export function normalizeProduct(p: Partial<Product> & { id: string }): Product 
 
 export function watchProducts(cb: (p: Product[] | null) => void) {
   return onSnapshot(
-    collection(db(), "products"),
+    collection(db(), COL.products),
     (s) => {
-      if (s.empty) return cb(null);
-      const list = s.docs
+      const valid = s.docs.filter((d) => isStorefrontProduct(d.data() as Product));
+      if (!valid.length) return cb(null);
+      const list = valid
         .map((d) => normalizeProduct({ ...(d.data() as Product), id: (d.data() as Product).id ?? d.id }))
         .filter((p) => p.active !== false)
         .sort((a, b) => Number(a.id) - Number(b.id) || a.name.localeCompare(b.name));
@@ -60,7 +77,7 @@ export function watchProducts(cb: (p: Product[] | null) => void) {
 
 export function watchAllProductsAdmin(cb: (p: Product[]) => void, onErr?: (e: Error) => void) {
   return onSnapshot(
-    collection(db(), "products"),
+    collection(db(), COL.products),
     (s) => cb(s.docs.map((d) => normalizeProduct({ ...(d.data() as Product), id: (d.data() as Product).id ?? d.id }))),
     (e) => onErr?.(e),
   );
@@ -68,7 +85,7 @@ export function watchAllProductsAdmin(cb: (p: Product[]) => void, onErr?: (e: Er
 
 export function watchCategories(cb: (c: Category[] | null) => void) {
   return onSnapshot(
-    collection(db(), "categories"),
+    collection(db(), COL.categories),
     (s) => cb(s.empty ? null : s.docs.map((d) => d.data() as Category).sort((a, b) => a.order - b.order)),
     () => cb(null),
   );
@@ -76,7 +93,7 @@ export function watchCategories(cb: (c: Category[] | null) => void) {
 
 export function watchCoupons(cb: (c: Coupon[] | null) => void) {
   return onSnapshot(
-    collection(db(), "coupons"),
+    collection(db(), COL.coupons),
     (s) => cb(s.empty ? null : s.docs.map((d) => d.data() as Coupon)),
     () => cb(null),
   );
@@ -84,7 +101,7 @@ export function watchCoupons(cb: (c: Coupon[] | null) => void) {
 
 export function watchContent(cb: (c: SiteContent | null) => void) {
   return onSnapshot(
-    doc(db(), "settings", "site"),
+    doc(db(), COL.settings, "site"),
     (s) => cb(s.exists() ? ({ ...DEFAULT_CONTENT, ...(s.data() as SiteContent) }) : null),
     () => cb(null),
   );
@@ -95,17 +112,17 @@ export async function saveProduct(p: Product) {
   const clean = JSON.parse(JSON.stringify({ ...p, updatedAt: new Date().toISOString() }));
   delete clean.localImage;
   delete clean.localThumb;
-  await setDoc(doc(db(), "products", p.id), clean);
+  await setDoc(doc(db(), COL.products, p.id), clean);
 }
-export const deleteProduct = (id: string) => deleteDoc(doc(db(), "products", id));
-export const saveCategory = (c: Category) => setDoc(doc(db(), "categories", c.slug), c);
-export const deleteCategory = (slug: string) => deleteDoc(doc(db(), "categories", slug));
-export const saveCoupon = (c: Coupon) => setDoc(doc(db(), "coupons", c.code.toUpperCase()), { ...c, code: c.code.toUpperCase() });
-export const deleteCoupon = (code: string) => deleteDoc(doc(db(), "coupons", code));
-export const saveContent = (c: SiteContent) => setDoc(doc(db(), "settings", "site"), c);
+export const deleteProduct = (id: string) => deleteDoc(doc(db(), COL.products, id));
+export const saveCategory = (c: Category) => setDoc(doc(db(), COL.categories, c.slug), c);
+export const deleteCategory = (slug: string) => deleteDoc(doc(db(), COL.categories, slug));
+export const saveCoupon = (c: Coupon) => setDoc(doc(db(), COL.coupons, c.code.toUpperCase()), { ...c, code: c.code.toUpperCase() });
+export const deleteCoupon = (code: string) => deleteDoc(doc(db(), COL.coupons, code));
+export const saveContent = (c: SiteContent) => setDoc(doc(db(), COL.settings, "site"), c);
 
 export async function uploadProductImage(file: File, productId: string) {
-  const path = `products/${productId}/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, "_")}`;
+  const path = `storeProducts/${productId}/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, "_")}`;
   const r = ref(storage(), path);
   await uploadBytes(r, file, { contentType: file.type });
   return getDownloadURL(r);
@@ -115,9 +132,9 @@ export async function uploadProductImage(file: File, productId: string) {
 export async function seedFromLegacy() {
   const report: string[] = [];
   const targets: [string, { id: string; data: object }[]][] = [
-    ["products", LEGACY_PRODUCTS.map(({ localImage: _l, localThumb: _t, ...p }) => ({ id: p.id, data: { ...p, active: true } }))],
-    ["categories", CATEGORIES.map((c) => ({ id: c.slug, data: c }))],
-    ["coupons", LEGACY_COUPONS.map((c) => ({ id: c.code, data: c }))],
+    [COL.products, LEGACY_PRODUCTS.map(({ localImage: _l, localThumb: _t, ...p }) => ({ id: p.id, data: { ...p, active: true } }))],
+    [COL.categories, CATEGORIES.map((c) => ({ id: c.slug, data: c }))],
+    [COL.coupons, LEGACY_COUPONS.map((c) => ({ id: c.code, data: c }))],
   ];
   for (const [name, docs] of targets) {
     const existing = await getDocs(collection(db(), name));
@@ -130,9 +147,9 @@ export async function seedFromLegacy() {
     await b.commit();
     report.push(`${name}: seeded ${docs.length} docs`);
   }
-  const site = await getDoc(doc(db(), "settings", "site"));
+  const site = await getDoc(doc(db(), COL.settings, "site"));
   if (!site.exists()) {
-    await setDoc(doc(db(), "settings", "site"), DEFAULT_CONTENT);
+    await setDoc(doc(db(), COL.settings, "site"), DEFAULT_CONTENT);
     report.push("settings/site: seeded");
   } else report.push("settings/site: skipped (exists)");
   return report;

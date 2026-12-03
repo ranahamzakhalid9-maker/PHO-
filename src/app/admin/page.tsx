@@ -151,7 +151,7 @@ function Products({ categories }: { categories: Category[] }) {
 }
 
 function Categories() {
-  const { rows, error } = useCollection<Category>("categories");
+  const { rows, error } = useCollection<Category>("storeCategories");
   const [draft, setDraft] = useState<Category>({ slug: "", name: "", label: "", description: "", image: "", order: 99 });
   const save = async (c: Category) => { const { saveCategory } = await import("@/lib/catalog"); await saveCategory(c); };
   return (
@@ -180,7 +180,7 @@ function Categories() {
 }
 
 function Offers() {
-  const { rows, error } = useCollection<Coupon>("coupons");
+  const { rows, error } = useCollection<Coupon>("storeCoupons");
   const [d, setD] = useState<Coupon>({ code: "", percent: 10, active: true, description: "" });
   const save = async (c: Coupon) => { const { saveCoupon } = await import("@/lib/catalog"); await saveCoupon(c); };
   return (
@@ -281,8 +281,8 @@ function Setup() {
   return (
     <div className="card max-w-2xl space-y-4 p-6">
       <h3 className="font-display text-2xl">Import the original catalog into Firestore</h3>
-      <p className="text-sm text-muted">The original website keeps its 6 products, 2 categories and coupon codes inside its JavaScript — not in the database. This copies them verbatim into the <code>products</code>, <code>categories</code>, <code>coupons</code> and <code>settings</code> collections so you can manage them here.</p>
-      <ul className="list-disc pl-5 text-sm text-muted"><li>Never overwrites: any collection that already has documents is skipped.</li><li>Does not touch <code>orders</code>.</li><li>Until this runs, the store keeps showing the original catalog.</li></ul>
+      <p className="text-sm text-muted">The original website keeps its 6 products, 2 categories and coupon codes inside its JavaScript — not in the database. This copies them verbatim into the storefront&apos;s own <code>storeProducts</code>, <code>storeCategories</code>, <code>storeCoupons</code> and <code>storeSettings</code> collections so you can manage them here.</p>
+      <ul className="list-disc pl-5 text-sm text-muted"><li>Never overwrites: any collection that already has documents is skipped.</li><li>Does not touch <code>orders</code> or your management app&apos;s <code>products</code> inventory.</li><li>Until this runs, the store keeps showing the original catalog.</li></ul>
       <button type="button" disabled={busy} className="btn btn-primary" onClick={async () => { if (!confirm("Import the original catalog into empty Firestore collections?")) return; setBusy(true); try { const { seedFromLegacy } = await import("@/lib/catalog"); setReport(await seedFromLegacy()); } catch (e) { setReport([`Failed: ${(e as Error).message}`]); } finally { setBusy(false); } }}>{busy && <Loader2 className="size-4 animate-spin" />}Import original catalog</button>
       {report && <ul className="rounded-xl bg-cream-100 p-4 text-sm">{report.map((r) => <li key={r}>• {r}</li>)}</ul>}
     </div>

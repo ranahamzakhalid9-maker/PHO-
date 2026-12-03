@@ -14,10 +14,12 @@ service cloud.firestore {
     function isEmail(v) { return v is string && v.size() < 200 && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'); }
 
     // ---------- public catalog (read-only for shoppers) ----------
-    match /products/{id}   { allow read: if true; allow write: if isAdmin(); }
-    match /categories/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /coupons/{id}    { allow read: if true; allow write: if isAdmin(); }
-    match /settings/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /storeProducts/{id}   { allow read: if true; allow write: if isAdmin(); }
+    match /storeCategories/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /storeCoupons/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /storeSettings/{id}   { allow read: if true; allow write: if isAdmin(); }
+    // Management app (CRM) inventory: contains purchase prices, so not public. Admins only.
+    match /products/{id}        { allow read, write: if isAdmin(); }
 
     // ---------- admin registry (managed in Firebase console only) ----------
     match /admins/{uid} {

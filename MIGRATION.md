@@ -16,7 +16,8 @@ The products, descriptions, prices, variants, delivery fees (Standard Rs 150, Ex
 The old site was a Vite/React single-page app. Its catalog was hard-coded in the JavaScript bundle. Firebase project `pureharvest-online-store` holds the Firestore `orders` collection (document ID = order ID without `#`). Order notifications went to n8n webhooks. The CRM app `pure-harvest-managment.vercel.app` reads `orders`.
 
 ## 3. Data plan: nothing is overwritten
-- The new site **does not write to your database automatically**. If Firestore has no `products`/`categories`/`coupons`, the store shows the built-in original catalog.
+- **Your Firestore `products` collection belongs to the management app (inventory: SKU, stock, purchase price).** The storefront never reads or writes it. The shop catalog lives in its own collections: `storeProducts`, `storeCategories`, `storeCoupons` and `storeSettings`.
+- The new site **does not write to your database automatically**. If those store collections are empty, the store shows the built-in original catalog.
 - Admin → **Data setup → Import original catalog** copies the catalog into Firestore. It runs only after you confirm, it **skips any collection that already has documents**, and it never touches `orders`.
 - Orders use the same collection, ID format (`#PHO-YYYY-XXXXXXXX`), field names and n8n payload as before, so the CRM and n8n keep working. The new fields are additions only: `couponCode`, `userId`, `paymentStatus`, `publicTracking` and `statusHistory`.
 
@@ -29,6 +30,7 @@ The old site was a Vite/React single-page app. Its catalog was hard-coded in the
 - Card payments: no payment gateway exists, so card is shown as "not available yet". Easypaisa/JazzCash orders are saved as `awaiting_wallet_payment`, and your team contacts the customer. Payment success is never shown unless it actually happened.
 
 ## 5. Security (action needed)
+- Inventory `products` currently appears publicly readable (it includes purchase prices); the proposed rules make it admin-only.
 - The old site let any visitor's browser read all orders (customer names, phones, addresses).
 - The new `firestore.rules` / `storage.rules` are **proposed, not deployed**. They were tested on the emulator: tampered totals, delivery fees, statuses and discounts are rejected, guests can't list orders, non-admins can't edit the catalog, and nobody can make themselves an admin.
 - **Before deploying them**, make sure the CRM app signs in with an account listed in `admins/{uid}`, otherwise it will lose access to orders. Then run:
