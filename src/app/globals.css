@@ -212,4 +212,11 @@ html[data-story="on"] [data-story-hide] { opacity: 0 !important; visibility: hid
   50% { transform: translateY(-3px) scale(1.012, 0.992); }
 }
 .barkat-bob { animation: barkat-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
-@media (prefers-reduced-motion: reduce) { .barkat-bob { animation: none; } }
+/* "talking" bounce while the optional voice speaks (not real lip-sync) */
+@keyframes barkat-talk {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  25% { transform: translateY(-2px) scale(1.01, 0.985) rotate(-0.6deg); }
+  75% { transform: translateY(-1px) scale(0.995, 1.01) rotate(0.6deg); }
+}
+.barkat-bob.barkat-talk { animation: barkat-talk 0.36s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .barkat-bob, .barkat-talk { animation: none; } }

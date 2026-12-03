@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "motion/react";
 import { CheckCircle2, Clock, Loader2, MessageCircle, Package, PackageCheck, Truck, XCircle, Smartphone } from "lucide-react";
@@ -30,8 +30,12 @@ export function OrderView({ id }: { id: string }) {
   const [order, setOrder] = useState<(OrderDoc & { _id: string }) | null | undefined>(undefined);
   const [err, setErr] = useState<string | null>(null);
   // let Barkat Uncle celebrate, but only once a real order has actually loaded
+  // (once per order: the order doc is watched live, so later status updates must not re-trigger it)
+  const celebrated = useRef<string | null>(null);
   useEffect(() => {
-    if (isNew && order) window.dispatchEvent(new CustomEvent("ph:order-placed", { detail: { id: order._id } }));
+    if (!isNew || !order || celebrated.current === order._id) return;
+    celebrated.current = order._id;
+    window.dispatchEvent(new CustomEvent("ph:order-placed", { detail: { id: order._id, orderId: order.orderId, total: order.total } }));
   }, [isNew, order]);
 
   useEffect(() => {

@@ -2,11 +2,12 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Box, Check, Heart, ImageIcon, MessageCircle, Share2, Truck, ShieldCheck, Clock, MapPin, Zap } from "lucide-react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useWishlist } from "@/store/wishlist";
+import { useViewing } from "@/store/viewing";
 import { useHydrated, useWebGLSupport } from "@/lib/hooks";
 import { cn, pctOff, productImage, rs } from "@/lib/utils";
 import { productInquiry, waLink } from "@/lib/whatsapp";
@@ -43,6 +44,14 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
   const [copied, setCopied] = useState(false);
   const [qv, setQv] = useState<Product | null>(null);
   const closeQv = useCallback(() => setQv(null), []);
+  const setViewing = useViewing((s) => s.set);
+  const clearViewing = useViewing((s) => s.clear);
+  const pid = p?.id;
+  // tell Barkat Chacha which product, pack and quantity are selected (he only reads it)
+  useEffect(() => {
+    if (pid) setViewing({ productId: pid, variantIndex: vi, qty, source: "page" });
+  }, [pid, vi, qty, setViewing]);
+  useEffect(() => () => clearViewing("page"), [clearViewing]);
 
   if (!p) {
     return (

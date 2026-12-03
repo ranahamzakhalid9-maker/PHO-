@@ -8,7 +8,7 @@ import { useToast } from "@/store/toast";
 export function Toaster() {
   const { toasts, dismiss } = useToast();
   return (
-    <div className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:bottom-6" aria-live="polite" role="status">
+    <div data-barkat-ignore className="pointer-events-none fixed inset-x-3 bottom-3 z-[90] flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:bottom-6" aria-live="polite" role="status">
       <AnimatePresence>
         {toasts.map((t) => (
           <motion.div
