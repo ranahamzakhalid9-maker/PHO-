@@ -90,6 +90,7 @@ export function Navbar() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: hidden ? -110 : 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        data-story-hide
         className="fixed inset-x-0 top-0 z-50"
       >
         {/* top announcement bar */}

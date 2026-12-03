@@ -219,7 +219,7 @@ export function ReviewsStrip() {
 /* ------------------------------------------------------- whatsapp float */
 export function WhatsAppFloat() {
   return (
-    <a href={waLink("Assalam-o-Alaikum! I have a question about Pure Harvest Organic products.")} target="_blank" rel="noopener noreferrer" aria-label={`Chat with us on WhatsApp (${BUSINESS.phoneDisplay})`} className="group fixed bottom-5 right-4 z-40 flex items-center gap-2 md:bottom-6 md:right-6">
+    <a href={waLink("Assalam-o-Alaikum! I have a question about Pure Harvest Organic products.")} target="_blank" rel="noopener noreferrer" aria-label={`Chat with us on WhatsApp (${BUSINESS.phoneDisplay})`} data-story-hide className="group fixed bottom-5 right-4 z-40 flex items-center gap-2 md:bottom-6 md:right-6">
       <span className="hidden rounded-2xl bg-forest-900 px-4 py-2 text-sm font-bold leading-tight text-cream-50 shadow-lg md:block">Chat with us<br />on WhatsApp</span>
       <span className="relative grid size-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,0.8)] transition-transform group-hover:scale-110 md:size-16">
         <span className="absolute inset-0 animate-ping rounded-full bg-[#25D366]/40" />
