@@ -4,7 +4,8 @@
  * Barkat Chacha: floating shopping companion (bottom-right).
  * One character design (the owner's Barkat Chacha) in six pre-rendered expressions (smiling, waving, happy,
  * thinking, surprised, celebrating), animated in 2.5D. It is NOT a rigged 3D model and has no true lip-sync:
- * while the optional browser voice speaks he does a talking bounce.
+ * he speaks the owner's 15 recorded lines (see lib/barkatVoice) and, while a line plays, changes expression on
+ * cue and bounces in time with the loudness of his voice.
  *
  * Data: reads the real cart (`useCart`, `cartTotals`), the live catalog (`useStore`) and the product page's
  * current selection (`useViewing`). It never keeps its own cart or prices. Hidden on checkout and admin;
@@ -20,17 +21,21 @@ import { useCart, cartTotals } from "@/store/cart";
 import { useViewing } from "@/store/viewing";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useAddToCart } from "@/components/shop/useAddToCart";
-import { ADDED_EVENT, type AddedDetail } from "./Barkat";
+import { ADDED_EVENT, MOMENT_EVENT, type AddedDetail } from "./Barkat";
+import { loudness, MOMENTS, poseAt, type MomentKey } from "@/lib/barkatVoice";
 import { PRICING } from "@/data/business";
 import {
-  answer, line, orderCelebration, POSES, priceLine, quickQuestions, reaction, recommend, selectionQuote, tips, VOICE_CLIPS,
-  type Answer, type ClipKey, type DeliveryKind, type Lang, type Line, type Pose, type ReactionKind,
+  answer, line, orderCelebration, POSES, priceLine, quickQuestions, reaction, recommend, selectionQuote, tips,
+  type Answer, type DeliveryKind, type Lang, type Line, type Pose, type ReactionKind,
 } from "@/lib/barkat";
 import { cn, productThumb, rs } from "@/lib/utils";
 import type { CartLine } from "@/lib/types";
 
 const IMG = (p: Pose) => `/images/barkat/${p}.webp`;
-const PREFS = "ph-chacha";
+const PREFS = "ph-chacha-v2";
+const OLD_PREFS = "ph-chacha";
+const SAID = "ph-barkat-said";
+const IDLE_N = "ph-barkat-idle";
 const CLOSED = "ph-barkat-closed";
 const NAME = "Barkat Chacha";
 /** wrapper is 130% wide / 130% tall of the button; the gold disc is the lower 60% (69.6% wide) of it */
@@ -51,9 +56,13 @@ type Tab = "hisaab" | "mashwara" | "poochein";
 type Prefs = { muted: boolean; minimized: boolean; lang: Lang };
 
 function readPrefs(): Prefs {
-  const d: Prefs = { muted: true, minimized: false, lang: "ur" }; // voice is opt-in
+  // voice on by default; it still waits for the visitor's first tap/click/key (browser autoplay rules)
+  const d: Prefs = { muted: false, minimized: false, lang: "ur" };
   try {
-    return { ...d, ...JSON.parse(localStorage.getItem(PREFS) || "{}") };
+    const cur = localStorage.getItem(PREFS);
+    if (cur) return { ...d, ...JSON.parse(cur) };
+    const old = JSON.parse(localStorage.getItem(OLD_PREFS) || "{}") as Partial<Prefs>;
+    return { ...d, minimized: !!old.minimized, lang: old.lang === "en" ? "en" : "ur" };
   } catch {
     return d;
   }
@@ -89,37 +98,167 @@ function useSfx(muted: boolean) {
   );
 }
 
-/* voice: short pre-recorded clips (the shop's own recordings), one per compliment.
- * Static mp3 files, so the site never depends on a live voice service. Off until the shopper unmutes. */
-function useVoice(muted: boolean, lang: Lang) {
-  const [talking, setTalking] = useState(false);
+/* voice: the owner's 15 recorded lines, static mp3s.
+ * - one clip at a time: a new line stops the current one (or waits, when queued or the current one has only
+ *   just begun), so two voices never overlap;
+ * - a line asked for before the visitor's first tap/click/key waits for it (browser autoplay rules) and plays
+ *   then if it is still fresh;
+ * - while a line plays he takes the expressions written for it and bounces with its loudness. */
+type PlayOpts = { queue?: boolean; onPose?: (p: Pose) => void; onStart?: () => void; /** if the browser refuses, skip it rather than keep it for the next tap */ drop?: boolean };
+type Job = { key: MomentKey } & PlayOpts;
+function useVoice(silent: boolean, figRef: React.RefObject<HTMLDivElement | null>, still: boolean) {
+  const [talking, setTalking] = useState<MomentKey | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
-  const speak = useCallback(
-    (clip?: ClipKey) => {
-      if (muted || !clip || typeof window === "undefined") return;
-      try {
-        const src = VOICE_CLIPS(clip, lang);
-        if (!src) return;
-        audio.current?.pause();
-        const a = new Audio(src);
-        audio.current = a;
-        a.onplay = () => setTalking(true);
-        a.onended = a.onpause = a.onerror = () => setTalking(false);
-        void a.play().catch(() => setTalking(false)); // blocked autoplay or missing file: stay silent
-      } catch {
-        setTalking(false);
+  const startedAt = useRef(0);
+  const queue = useRef<Job[]>([]);
+  const pending = useRef<(Job & { at: number }) | null>(null);
+  const unlocked = useRef(false);
+  const raf = useRef(0);
+  const silentRef = useRef(silent);
+  silentRef.current = silent;
+  const stillRef = useRef(still);
+  stillRef.current = still;
+
+  const settle = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    if (figRef.current) figRef.current.style.transform = "";
+  }, [figRef]);
+
+  const startRef = useRef<(j: Job) => void>(() => {});
+  startRef.current = (job: Job) => {
+    const m = MOMENTS[job.key];
+    const old = audio.current;
+    audio.current = null;
+    old?.pause();
+    settle();
+    const a = new Audio(m.src);
+    audio.current = a;
+    startedAt.current = Date.now();
+    let shown: Pose | null = null;
+    const tick = () => {
+      if (audio.current !== a) return;
+      const t = a.currentTime;
+      const p = poseAt(m, t);
+      if (p !== shown) {
+        shown = p;
+        job.onPose?.(p);
       }
-    },
-    [muted, lang],
-  );
-  useEffect(() => {
-    if (muted) {
-      audio.current?.pause();
-      setTalking(false);
+      const l = loudness(m, t);
+      if (figRef.current && !stillRef.current)
+        figRef.current.style.transform = `translateY(${(-l * 3.2).toFixed(2)}px) scale(${(1 + l * 0.03).toFixed(3)}, ${(1 - l * 0.022).toFixed(3)}) rotate(${(l * 1.4 * Math.sin(t * 8)).toFixed(2)}deg)`;
+      raf.current = requestAnimationFrame(tick);
+    };
+    const done = () => {
+      if (audio.current !== a) return;
+      audio.current = null;
+      settle();
+      setTalking(null);
+      job.onPose?.("idle");
+      const next = queue.current.shift();
+      if (next && !silentRef.current) startRef.current(next);
+    };
+    a.onplaying = () => {
+      if (audio.current !== a) return;
+      setTalking(job.key);
+      cancelAnimationFrame(raf.current);
+      raf.current = requestAnimationFrame(tick);
+    };
+    a.onended = done;
+    a.onerror = done;
+    job.onStart?.();
+    a.play().catch(() => {
+      // autoplay refused: keep it for the visitor's next tap/click/key
+      if (audio.current !== a) return;
+      audio.current = null;
+      settle();
+      setTalking(null);
+      unlocked.current = false;
+      queue.current = [];
+      if (!job.drop) pending.current = { ...job, onStart: undefined, at: Date.now() };
+    });
+  };
+
+  const stop = useCallback(() => {
+    queue.current = [];
+    pending.current = null;
+    const a = audio.current;
+    audio.current = null;
+    a?.pause();
+    settle();
+    setTalking(null);
+  }, [settle]);
+
+  /** returns false when the voice is off (the caller then shows the line as text only) */
+  const play = useCallback((key: MomentKey, opts: PlayOpts = {}) => {
+    if (silentRef.current) return false;
+    const job: Job = { key, ...opts };
+    if (!unlocked.current) {
+      if (opts.drop) return false;
+      if (opts.queue && pending.current) queue.current.push(job);
+      else {
+        queue.current = [];
+        pending.current = { ...job, at: Date.now() };
+      }
+      opts.onStart?.();
+      return true;
     }
-  }, [muted]);
-  return { speak, talking };
+    if (audio.current && (opts.queue || Date.now() - startedAt.current < 1200)) {
+      // finish the current line first (a line that has only just begun is not cut off)
+      if (opts.queue) queue.current.push(job);
+      else queue.current = [job];
+      if (!opts.queue) opts.onStart?.();
+      return true;
+    }
+    queue.current = [];
+    startRef.current(job);
+    return true;
+  }, []);
+
+  // the visitor's first tap/click/key unlocks audio; play what was waiting if it is still fresh
+  useEffect(() => {
+    const nav = navigator as Navigator & { userActivation?: { hasBeenActive: boolean; isActive: boolean } };
+    if (nav.userActivation?.hasBeenActive) unlocked.current = true;
+    const on = () => {
+      if (unlocked.current) return;
+      // only events the browser itself counts as the visitor's go-ahead (a bare Shift press, for example, is not)
+      if (nav.userActivation && !nav.userActivation.isActive && !nav.userActivation.hasBeenActive) return;
+      unlocked.current = true;
+      const p = pending.current;
+      pending.current = null;
+      if (p && Date.now() - p.at < 30000 && !silentRef.current) startRef.current({ ...p, onStart: undefined });
+      else queue.current = [];
+    };
+    const evs = ["pointerdown", "keydown", "touchend"] as const;
+    evs.forEach((e) => window.addEventListener(e, on, { capture: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, on, { capture: true }));
+  }, []);
+
+  useEffect(() => {
+    if (silent) stop();
+  }, [silent, stop]);
+  useEffect(() => stop, [stop]);
+
+  const busy = useCallback(() => !!audio.current || !!pending.current, []);
+  return { play, stop, talking, busy };
 }
+
+/* when each line may be said: once a visit, or not again within a while */
+const ONCE: MomentKey[] = ["welcome", "nature", "surprise", "wisdom", "signature"];
+const COOLDOWN: Partial<Record<MomentKey, number>> = { happiness: 8000, food: 20000, idea: 60000, advice: 45000, happy: 60000 };
+const IDLE: MomentKey[] = ["happy", "lahori", "laugh"];
+const saidThisVisit = (k: MomentKey) => {
+  try {
+    return (JSON.parse(sessionStorage.getItem(SAID) || "[]") as string[]).includes(k);
+  } catch {
+    return false;
+  }
+};
+const markSaid = (k: MomentKey) => {
+  try {
+    const l = JSON.parse(sessionStorage.getItem(SAID) || "[]") as string[];
+    sessionStorage.setItem(SAID, JSON.stringify([...l, k]));
+  } catch {}
+};
 
 export function BarkatBuddy() {
   const pathname = usePathname();
@@ -153,13 +292,16 @@ export function BarkatBuddy() {
   const poseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastRec = useRef(0);
+  const lastAdded = useRef(0);
+  const lastSaid = useRef<Partial<Record<MomentKey, number>>>({});
+  const voiceRef = useRef<HTMLDivElement>(null);
   const hiddenRoute = pathname.startsWith("/checkout") || pathname.startsWith("/admin");
   // closed (or not shown on this page) means silent too: never a voice without Barkat Chacha on screen
   const silent = muted || closed || hiddenRoute;
   const sfx = useSfx(silent);
-  const { speak, talking } = useVoice(silent, lang);
-  const stateRef = useRef({ panel, pathname, lang, products, speak });
-  stateRef.current = { panel, pathname, lang, products, speak };
+  const { play, talking, busy } = useVoice(silent, voiceRef, !!reduce);
+  const stateRef = useRef({ panel, pathname, lang, products, silent });
+  stateRef.current = { panel, pathname, lang, products, silent };
 
   const productPage = /^\/shop\/[^/]+/.test(pathname);
   const home = pathname === "/";
@@ -193,16 +335,46 @@ export function BarkatBuddy() {
     poseTimer.current = setTimeout(() => setPose("idle"), ms);
   }, []);
   /** a short speech bubble (the panel already shows everything, so none while it's open) */
-  const say = useCallback((l: Line | null, opts: { rec?: boolean; ms?: number } = {}) => {
-    if (!l) return;
-    const text = l.text;
-    stateRef.current.speak(l.clip);
+  const showBubble = useCallback((text: string, opts: { rec?: boolean; ms?: number } = {}) => {
     if (stateRef.current.panel) return;
     const id = Date.now();
     setBubble({ id, text, rec: opts.rec });
     clearTimeout(bubbleTimer.current);
     bubbleTimer.current = setTimeout(() => setBubble((b) => (b?.id === id ? null : b)), opts.ms ?? (opts.rec ? 7000 : 4200));
   }, []);
+  /** a text-only compliment (no recorded line for it) */
+  const say = useCallback((l: Line | null, opts: { rec?: boolean; ms?: number } = {}) => {
+    if (l) showBubble(l.text, opts);
+  }, [showBubble]);
+  /**
+   * one of the 15 recorded lines, when its event really happens: voice (if on) + expressions + the words in a bubble.
+   * Returns false when it was said too recently (or already this visit), so the caller can fall back to text.
+   */
+  const moment = useCallback(
+    (key: MomentKey, opts: { text?: string; rec?: boolean; ms?: number; queue?: boolean; bubble?: boolean; drop?: boolean } = {}) => {
+      const now = Date.now();
+      if (ONCE.includes(key) && saidThisVisit(key)) return false;
+      if (now - (lastSaid.current[key] ?? -1e9) < (COOLDOWN[key] ?? 0)) return false;
+      if (ONCE.includes(key)) markSaid(key);
+      lastSaid.current[key] = now;
+      const m = MOMENTS[key];
+      const secs = m.env.length / 30;
+      const show = () => opts.bubble !== false && showBubble(opts.text ?? (stateRef.current.lang === "en" ? m.en : m.ur), { rec: opts.rec, ms: opts.ms ?? Math.max(opts.rec ? 7000 : 4200, secs * 1000 + 1200) });
+      const onPose = (p: Pose) => {
+        clearTimeout(poseTimer.current);
+        setPose(p);
+      };
+      if (!play(key, { queue: opts.queue, drop: opts.drop, onPose, onStart: show })) {
+        // voice off: the same line as text, with its first expression
+        if (!opts.queue && !opts.drop) {
+          show();
+          act(m.poses[0][1], Math.max(2400, secs * 1000));
+        }
+      }
+      return true;
+    },
+    [play, showBubble, act],
+  );
 
   // react to real cart changes (adds, + / -, removes), wherever they happen
   useEffect(() => {
@@ -229,18 +401,24 @@ export function BarkatBuddy() {
       const r = reaction(ev.kind, lg);
       if (!r) return;
       const up = ev.kind === "add" || ev.kind === "multi" || ev.kind === "inc";
-      act(r.pose, up ? 3000 : 2400);
-      sfx(up ? "pop" : "down");
       if (up) setParty((n) => n + 1);
       const showRec = (ev.kind === "add" || ev.kind === "multi") && Date.now() - lastRec.current > 120000;
       if (showRec) lastRec.current = Date.now();
+      // something really went into the basket (an Add to cart press, not the basket's own + button)
+      const added = ev.kind === "add" || ev.kind === "multi" || (ev.kind === "inc" && Date.now() - lastAdded.current < 1500);
+      if (added && moment("happiness", { rec: showRec })) {
+        if (showRec) moment("idea", { queue: true, bubble: false }); // ...and then he has an idea: the suggestion card
+        return;
+      }
+      act(r.pose, up ? 3000 : 2400);
+      sfx(up ? "pop" : "down");
       say(r, { rec: showRec });
     });
     return () => {
       unSub();
       unHyd?.();
     };
-  }, [act, say, sfx]);
+  }, [act, say, sfx, moment]);
 
   // react to the product being viewed, its pack size and quantity (debounced, so +/+/+ is one message)
   const prevView = useRef<typeof viewing>(null);
@@ -259,12 +437,14 @@ export function BarkatBuddy() {
     viewTimer.current = setTimeout(() => {
       // only compliments: a pack change or a bigger quantity, never a lecture on every click
       if (kind === "qty" && p0 && sel.qty < p0.qty) return;
+      // opening a product: his "food happiness" line; pack / quantity changes stay short text compliments
+      if (kind === "view" && moment("food")) return;
       const r = reaction(kind, stateRef.current.lang);
       if (!r) return;
       act(r.pose, 2600);
       say(r);
     }, kind === "view" ? 1200 : 700);
-  }, [ready, viewing, products, act, say]);
+  }, [ready, viewing, products, act, say, moment]);
   // leaving the product page: forget it, so coming back greets the product again
   useEffect(() => {
     if (!viewing) prevView.current = null;
@@ -325,6 +505,7 @@ export function BarkatBuddy() {
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent<AddedDetail>).detail ?? {};
+      lastAdded.current = Date.now();
       const r = charRef.current?.getBoundingClientRect();
       if (!d.from || !r || !r.width || reduce) return;
       const id = Date.now();
@@ -341,30 +522,101 @@ export function BarkatBuddy() {
     const onOrder = (e: Event) => {
       const d = (e as CustomEvent<{ orderId?: string }>).detail ?? {};
       setMinimized(false);
-      act("celebrate", 4500);
       setParty((n) => n + 5);
-      sfx("yay");
-      say(orderCelebration(stateRef.current.lang, d.orderId), { ms: 8000 });
+      // the confirmed order: his dramatic reaction, then encouragement, then his signature blessing (one after another)
+      const lg = stateRef.current.lang;
+      const text = d.orderId ? `${lg === "en" ? MOMENTS.dramatic.en : MOMENTS.dramatic.ur} ${lg === "en" ? `Order ${d.orderId} is booked.` : `Order ${d.orderId} book ho gaya.`}` : orderCelebration(lg).text;
+      moment("dramatic", { text, ms: 14000 });
+      moment("encourage", { queue: true, bubble: false });
+      moment("final", { queue: true, bubble: false });
+      if (stateRef.current.silent) sfx("yay");
     };
     window.addEventListener("ph:order-placed", onOrder);
     return () => window.removeEventListener("ph:order-placed", onOrder);
-  }, [ready, closed, act, say, sfx]);
+  }, [ready, closed, sfx, moment]);
 
   // greeting (once per visit; not on product/order pages, which have their own messages)
   useEffect(() => {
     if (!ready || closed || hiddenRoute || productPage || pathname.startsWith("/order/") || pathname === "/cart") return;
+    let greeted = false;
     try {
-      if (sessionStorage.getItem("ph-barkat-hi") === "1") return;
+      greeted = sessionStorage.getItem("ph-barkat-hi") === "1";
     } catch {}
+    if (greeted && (pathname !== "/" || saidThisVisit("welcome"))) return;
     const t = setTimeout(() => {
       try {
         sessionStorage.setItem("ph-barkat-hi", "1");
       } catch {}
+      // the home page gets his recorded welcome (once a visit); other first pages a short text greeting
+      if (pathname === "/" && moment("welcome")) return;
+      if (greeted) return;
       act("wave", 3200);
       say(line("greet", stateRef.current.lang));
     }, 1200);
     return () => clearTimeout(t);
-  }, [ready, closed, hiddenRoute, productPage, pathname, act, say]);
+  }, [ready, closed, hiddenRoute, productPage, pathname, act, say, moment]);
+
+  // pages and sections with a line of their own: About (brand story), FAQ (advice), and sections marked
+  // data-barkat-moment (e.g. the field-to-table story) when they scroll into view; also page events (product reveal)
+  useEffect(() => {
+    if (!ready || closed || hiddenRoute) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (pathname === "/about") timers.push(setTimeout(() => moment("wisdom"), 1500));
+    if (pathname === "/faq") timers.push(setTimeout(() => moment("advice"), 1500));
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const k = (e.target as HTMLElement).dataset.barkatMoment as MomentKey | undefined;
+        if (k && k in MOMENTS) moment(k);
+      }),
+      { threshold: 0.35 },
+    );
+    timers.push(setTimeout(() => document.querySelectorAll("[data-barkat-moment]").forEach((el) => io.observe(el)), 800));
+    const onMoment = (e: Event) => {
+      const k = (e as CustomEvent<string>).detail as MomentKey;
+      if (k in MOMENTS) moment(k);
+    };
+    window.addEventListener(MOMENT_EVENT, onMoment);
+    return () => {
+      timers.forEach(clearTimeout);
+      io.disconnect();
+      window.removeEventListener(MOMENT_EVENT, onMoment);
+    };
+  }, [ready, closed, hiddenRoute, pathname, moment]);
+
+  // now and then, when the visitor has been still for a while: one light-hearted line (at most three a visit,
+  // never while another line plays, never with the voice off, never in a background tab)
+  const lastActive = useRef(0);
+  useEffect(() => {
+    if (!ready || silent) return;
+    lastActive.current = Date.now();
+    const seen = () => (lastActive.current = Date.now());
+    const evs = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    evs.forEach((e) => window.addEventListener(e, seen, { passive: true }));
+    const iv = setInterval(() => {
+      const now = Date.now();
+      const quietSince = Math.max(lastActive.current, ...Object.values(lastSaid.current).map((x) => x ?? 0));
+      let n = 0;
+      try {
+        n = Number(sessionStorage.getItem(IDLE_N) || 0);
+      } catch {}
+      if (n >= IDLE.length || document.visibilityState !== "visible" || stateRef.current.panel || busy()) return;
+      if (now - lastActive.current < 35000 || now - quietSince < 35000) return;
+      // the next idle line that isn't resting after being said
+      for (let i = n; i < IDLE.length; i++)
+        if (moment(IDLE[i], { drop: true })) {
+          try {
+            sessionStorage.setItem(IDLE_N, String(i + 1));
+          } catch {}
+          break;
+        }
+    }, 5000);
+    return () => {
+      clearInterval(iv);
+      evs.forEach((e) => window.removeEventListener(e, seen));
+    };
+  }, [ready, silent, busy, moment]);
 
   // Esc closes the panel
   useEffect(() => {
@@ -405,7 +657,7 @@ export function BarkatBuddy() {
       const viewed = viewing ? products.find((x) => x.id === viewing.productId) : undefined;
       const a = answer(t, products, lang, viewed);
       setChat((c) => [...c, { from: "uncle", text: a.text, link: a.link }]);
-      act("thumbs", 1800);
+      if (!moment("advice", { bubble: false })) act("thumbs", 1800);
     }, 600);
   };
 
@@ -413,14 +665,14 @@ export function BarkatBuddy() {
     setPanel(false);
     setBubble(null);
     setClosed(true);
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     try {
       sessionStorage.setItem(CLOSED, "1");
     } catch {}
   };
   const toggleMute = () => {
     setMuted((m) => {
-      if (m) setTimeout(() => stateRef.current.speak("greet"), 50);
+      // turning the voice on: his introduction (or, if heard already, his happy line) so it is clear it works
+      if (m) setTimeout(() => moment("signature", { bubble: false }) || moment("happy", { bubble: false }), 80);
       return !m;
     });
   };
@@ -535,7 +787,12 @@ export function BarkatBuddy() {
           <button
             ref={charRef}
             type="button"
-            onClick={() => { setPanel((p) => !p); setBubble(null); act("wave", 1600); }}
+            onClick={() => {
+              const opening = !panel;
+              setPanel(opening);
+              setBubble(null);
+              if (!opening || !moment("signature", { bubble: false })) act("wave", 1600);
+            }}
             className="relative block size-[72px] md:size-[100px]"
             aria-label={T("Barkat Chacha se baat karein", "Talk to Barkat Chacha")}
             aria-expanded={panel}
@@ -546,7 +803,8 @@ export function BarkatBuddy() {
             {/* the figure rises out of the gold disc: masked to the disc below its middle, free above it */}
             <div className="absolute -inset-x-[15%] -top-[30%] bottom-0" style={DISC_MASK}>
               <div ref={tiltRef} className="absolute inset-0 transition-transform duration-300 ease-out">
-                <div className={cn("absolute inset-0", !reduce && "barkat-bob", !reduce && talking && "barkat-talk")}>
+                <div className={cn("absolute inset-0", !reduce && "barkat-bob")}>
+                  <div ref={voiceRef} className="absolute inset-0 origin-bottom" data-testid="barkat-voice" data-talking={talking ?? undefined}>
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.img
                       key={pose}
@@ -560,6 +818,7 @@ export function BarkatBuddy() {
                       className="pointer-events-none absolute bottom-0 left-[2.3%] w-[95.4%] max-w-none origin-bottom select-none"
                     />
                   </AnimatePresence>
+                  </div>
                 </div>
               </div>
             </div>
@@ -618,7 +877,11 @@ export function BarkatBuddy() {
             </div>
             <div className="flex gap-1 border-b border-forest-900/10 p-1.5" role="tablist">
               {([["hisaab", T("Hisaab", "Total"), Calculator], ["mashwara", T("Mashwara", "Tips"), Sparkles], ["poochein", T("Poochein", "Ask"), MessageCircle]] as const).map(([k, label, Icon]) => (
-                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition", tab === k ? "bg-forest-800 text-cream-50" : "text-forest-900/70 hover:bg-forest-900/5")}>
+                <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => {
+                  setTab(k);
+                  // advice tab: his idea line with a suggestion, or his advice line
+                  if (k === "mashwara" && tab !== k) moment(rec ? "idea" : "advice", { bubble: false });
+                }} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition", tab === k ? "bg-forest-800 text-cream-50" : "text-forest-900/70 hover:bg-forest-900/5")}>
                   <Icon className="size-3.5" />{label}
                 </button>
               ))}

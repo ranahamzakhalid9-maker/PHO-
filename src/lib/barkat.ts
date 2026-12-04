@@ -17,7 +17,7 @@ const L = (lang: Lang, ur: string, en: string) => (lang === "en" ? en : ur);
 
 /* ---------------------------------------------------------------- reactions
  * Bubbles are short compliments only (one line). Numbers and details live in the panel.
- * Each line has a matching pre-recorded ElevenLabs clip (see VOICE_CLIPS) so voice and text agree.
+ * Text only: the recorded voice lines live in lib/barkatVoice.
  */
 export type ReactionKind = "add" | "inc" | "dec" | "remove" | "empty" | "multi" | "view" | "variant" | "qty" | "cart";
 export type ClipKey = "greet" | "view" | "variant" | "inc" | "add" | "multi" | "dec" | "remove" | "empty" | "cart" | "order";
@@ -55,10 +55,6 @@ export function orderCelebration(lang: Lang, orderId?: string): Line {
   if (!orderId) return l;
   return { ...l, text: lang === "en" ? `Congratulations! Order ${orderId} is booked. Thank you!` : `Mubarak ho janab! Order ${orderId} book ho gaya. Shukriya!` };
 }
-
-/** Pre-recorded voice clips (supplied by the shop owner), one per line and language. */
-const MISSING_CLIPS = new Set<string>(); // clips not recorded yet: text only
-export const VOICE_CLIPS = (key: ClipKey, lang: Lang) => (MISSING_CLIPS.has(`${lang}-${key}`) ? null : `/audio/barkat/${lang}-${key}.mp3`);
 
 /* ---------------------------------------------------------------- live price maths */
 export type DeliveryKind = keyof typeof PRICING.delivery;

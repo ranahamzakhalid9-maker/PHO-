@@ -16,3 +16,10 @@ export function announceAdded(detail: AddedDetail) {
   }
   window.dispatchEvent(new CustomEvent<AddedDetail>(ADDED_EVENT, { detail: { ...detail, from } }));
 }
+
+/** A page moment Barkat Chacha may speak about (e.g. the product reveal). He decides whether it is fresh enough to say. */
+export const MOMENT_EVENT = "ph:barkat-moment";
+export function barkatMoment(key: "nature" | "surprise" | "wisdom" | "advice") {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(MOMENT_EVENT, { detail: key }));
+}
