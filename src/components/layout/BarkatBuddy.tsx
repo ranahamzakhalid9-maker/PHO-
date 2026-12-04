@@ -21,11 +21,12 @@ import { useCart, cartTotals } from "@/store/cart";
 import { useViewing } from "@/store/viewing";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useAddToCart } from "@/components/shop/useAddToCart";
-import { ADDED_EVENT, MOMENT_EVENT, type AddedDetail } from "./Barkat";
+import { ADDED_EVENT, type AddedDetail } from "./Barkat";
+import { useWishlist } from "@/store/wishlist";
 import { loudness, MOMENTS, poseAt, type MomentKey } from "@/lib/barkatVoice";
 import { PRICING } from "@/data/business";
 import {
-  answer, line, orderCelebration, POSES, priceLine, quickQuestions, reaction, recommend, selectionQuote, tips,
+  answer, line, orderCelebration, POSES, priceLine, quickQuestions, reaction, recommend, selectionQuote, suggestionVoice, tips,
   type Answer, type DeliveryKind, type Lang, type Line, type Pose, type ReactionKind,
 } from "@/lib/barkat";
 import { cn, productThumb, rs } from "@/lib/utils";
@@ -35,7 +36,7 @@ const IMG = (p: Pose) => `/images/barkat/${p}.webp`;
 const PREFS = "ph-chacha-v2";
 const OLD_PREFS = "ph-chacha";
 const SAID = "ph-barkat-said";
-const IDLE_N = "ph-barkat-idle";
+const VISITED = "ph-barkat-visited";
 const CLOSED = "ph-barkat-closed";
 const NAME = "Barkat Chacha";
 /** wrapper is 130% wide / 130% tall of the button; the gold disc is the lower 60% (69.6% wide) of it */
@@ -242,10 +243,9 @@ function useVoice(silent: boolean, figRef: React.RefObject<HTMLDivElement | null
   return { play, stop, talking, busy };
 }
 
-/* when each line may be said: once a visit, or not again within a while */
-const ONCE: MomentKey[] = ["welcome", "nature", "surprise", "wisdom", "signature"];
-const COOLDOWN: Partial<Record<MomentKey, number>> = { happiness: 8000, food: 20000, idea: 60000, advice: 45000, happy: 60000 };
-const IDLE: MomentKey[] = ["happy", "lahori", "laugh"];
+/* when each line may be said: page lines once a visit; a few quick-fire actions not again within seconds */
+const ONCE: MomentKey[] = ["welcome", "welcomeBack", "shop", "about", "contact", "faq", "track"];
+const COOLDOWN: Partial<Record<MomentKey, number>> = { size: 4000, qtyUp: 4000, qtyDown: 4000, remove: 2500, open: 20000, close: 20000, question: 15000, language: 3000 };
 const saidThisVisit = (k: MomentKey) => {
   try {
     return (JSON.parse(sessionStorage.getItem(SAID) || "[]") as string[]).includes(k);
@@ -259,6 +259,16 @@ const markSaid = (k: MomentKey) => {
     sessionStorage.setItem(SAID, JSON.stringify([...l, k]));
   } catch {}
 };
+
+/** Which of two alternating lines comes next: counted for the whole visit, so a page reload doesn't restart it. */
+function turn(ref: { current: number }, name: string) {
+  const k = "ph-barkat-turn-" + name;
+  try {
+    ref.current = Math.max(ref.current, Number(sessionStorage.getItem(k)) || 0);
+    sessionStorage.setItem(k, String(ref.current + 1));
+  } catch {}
+  return ref.current++;
+}
 
 export function BarkatBuddy() {
   const pathname = usePathname();
@@ -293,13 +303,15 @@ export function BarkatBuddy() {
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastRec = useRef(0);
   const lastAdded = useRef(0);
+  const addN = useRef(0);
+  const viewN = useRef(0);
   const lastSaid = useRef<Partial<Record<MomentKey, number>>>({});
   const voiceRef = useRef<HTMLDivElement>(null);
   const hiddenRoute = pathname.startsWith("/checkout") || pathname.startsWith("/admin");
   // closed (or not shown on this page) means silent too: never a voice without Barkat Chacha on screen
   const silent = muted || closed || hiddenRoute;
   const sfx = useSfx(silent);
-  const { play, talking, busy } = useVoice(silent, voiceRef, !!reduce);
+  const { play, talking } = useVoice(silent, voiceRef, !!reduce);
   const stateRef = useRef({ panel, pathname, lang, products, silent });
   stateRef.current = { panel, pathname, lang, products, silent };
 
@@ -404,21 +416,30 @@ export function BarkatBuddy() {
       if (up) setParty((n) => n + 1);
       const showRec = (ev.kind === "add" || ev.kind === "multi") && Date.now() - lastRec.current > 120000;
       if (showRec) lastRec.current = Date.now();
-      // something really went into the basket (an Add to cart press, not the basket's own + button)
-      const added = ev.kind === "add" || ev.kind === "multi" || (ev.kind === "inc" && Date.now() - lastAdded.current < 1500);
-      if (added && moment("happiness", { rec: showRec })) {
-        if (showRec) moment("idea", { queue: true, bubble: false }); // ...and then he has an idea: the suggestion card
-        return;
+      // an Add to cart press (not the basket's own + button) counts as adding
+      const pressedAdd = Date.now() - lastAdded.current < 1500;
+      const key: MomentKey =
+        ev.kind === "add" ? "addFirst"
+        : ev.kind === "multi" || (ev.kind === "inc" && pressedAdd) ? ((turn(addN, "add") % 2 ? "addMore2" : "addMore1") as MomentKey)
+        : ev.kind === "inc" ? "qtyUp"
+        : ev.kind === "dec" ? "qtyDown"
+        : ev.kind === "remove" ? "remove"
+        : "empty";
+      if (!moment(key, { rec: showRec })) {
+        act(r.pose, up ? 3000 : 2400);
+        say(r, { rec: showRec });
       }
-      act(r.pose, up ? 3000 : 2400);
-      sfx(up ? "pop" : "down");
-      say(r, { rec: showRec });
+      // with the suggestion card: his atta / ghee suggestion, after the add line
+      if (showRec) {
+        const sv = suggestionVoice(stateRef.current.products, s.lines, lg);
+        if (sv) moment(sv, { queue: true, bubble: false });
+      }
     });
     return () => {
       unSub();
       unHyd?.();
     };
-  }, [act, say, sfx, moment]);
+  }, [act, say, moment]);
 
   // react to the product being viewed, its pack size and quantity (debounced, so +/+/+ is one message)
   const prevView = useRef<typeof viewing>(null);
@@ -435,10 +456,9 @@ export function BarkatBuddy() {
     clearTimeout(viewTimer.current);
     const sel = viewing;
     viewTimer.current = setTimeout(() => {
-      // only compliments: a pack change or a bigger quantity, never a lecture on every click
-      if (kind === "qty" && p0 && sel.qty < p0.qty) return;
-      // opening a product: his "food happiness" line; pack / quantity changes stay short text compliments
-      if (kind === "view" && moment("food")) return;
+      // opening a product (two lines, taking turns), a pack size change, a bigger or smaller quantity
+      const key: MomentKey = kind === "view" ? ((turn(viewN, "view") % 2 ? "product2" : "product1") as MomentKey) : kind === "variant" ? "size" : sel.qty > (p0?.qty ?? 0) ? "qtyUp" : "qtyDown";
+      if (moment(key)) return;
       const r = reaction(kind, stateRef.current.lang);
       if (!r) return;
       act(r.pose, 2600);
@@ -493,13 +513,15 @@ export function BarkatBuddy() {
   useEffect(() => {
     if (!ready || pathname !== "/cart") return;
     const t0 = setTimeout(() => {
-      const r = reaction(useCart.getState().lines.length ? "cart" : "empty", stateRef.current.lang);
+      const full = useCart.getState().lines.length > 0;
+      if (moment(full ? "cart" : "cartEmpty")) return;
+      const r = reaction(full ? "cart" : "empty", stateRef.current.lang);
       if (!r) return;
       act(r.pose, 2400);
       say(r);
     }, 900);
     return () => clearTimeout(t0);
-  }, [ready, pathname, act, say]);
+  }, [ready, pathname, act, say, moment]);
 
   // product flies from the pressed button into Barkat Chacha's hands
   useEffect(() => {
@@ -523,12 +545,12 @@ export function BarkatBuddy() {
       const d = (e as CustomEvent<{ orderId?: string }>).detail ?? {};
       setMinimized(false);
       setParty((n) => n + 5);
-      // the confirmed order: his dramatic reaction, then encouragement, then his signature blessing (one after another)
       const lg = stateRef.current.lang;
-      const text = d.orderId ? `${lg === "en" ? MOMENTS.dramatic.en : MOMENTS.dramatic.ur} ${lg === "en" ? `Order ${d.orderId} is booked.` : `Order ${d.orderId} book ho gaya.`}` : orderCelebration(lg).text;
-      moment("dramatic", { text, ms: 14000 });
-      moment("encourage", { queue: true, bubble: false });
-      moment("final", { queue: true, bubble: false });
+      const text = d.orderId ? (lg === "en" ? `Congratulations! Your order ${d.orderId} is booked!` : `Mubarak ho janab! Aapka order ${d.orderId} book ho gaya!`) : orderCelebration(lg).text;
+      // the confirmed order: congratulations, thanks, then what happens next (one after another)
+      moment("orderPlaced", { text, ms: 14000 });
+      moment("orderThanks", { queue: true, bubble: false });
+      moment("orderNext", { queue: true, bubble: false });
       if (stateRef.current.silent) sfx("yay");
     };
     window.addEventListener("ph:order-placed", onOrder);
@@ -542,13 +564,20 @@ export function BarkatBuddy() {
     try {
       greeted = sessionStorage.getItem("ph-barkat-hi") === "1";
     } catch {}
-    if (greeted && (pathname !== "/" || saidThisVisit("welcome"))) return;
+    if (greeted && (pathname !== "/" || saidThisVisit("welcome") || saidThisVisit("welcomeBack"))) return;
     const t = setTimeout(() => {
       try {
         sessionStorage.setItem("ph-barkat-hi", "1");
       } catch {}
-      // the home page gets his recorded welcome (once a visit); other first pages a short text greeting
-      if (pathname === "/" && moment("welcome")) return;
+      // the home page gets his recorded welcome (once a visit): "welcome back" for someone who has been before
+      if (pathname === "/") {
+        let back = false;
+        try {
+          back = localStorage.getItem(VISITED) === "1";
+          localStorage.setItem(VISITED, "1");
+        } catch {}
+        if (moment(back ? "welcomeBack" : "welcome")) return;
+      }
       if (greeted) return;
       act("wave", 3200);
       say(line("greet", stateRef.current.lang));
@@ -556,75 +585,53 @@ export function BarkatBuddy() {
     return () => clearTimeout(t);
   }, [ready, closed, hiddenRoute, productPage, pathname, act, say, moment]);
 
-  // pages and sections with a line of their own: About (brand story), FAQ (advice), and sections marked
-  // data-barkat-moment (e.g. the field-to-table story) when they scroll into view; also page events (product reveal)
+  // pages with a line of their own (once a visit each)
   useEffect(() => {
     if (!ready || closed || hiddenRoute) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    if (pathname === "/about") timers.push(setTimeout(() => moment("wisdom"), 1500));
-    if (pathname === "/faq") timers.push(setTimeout(() => moment("advice"), 1500));
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const k = (e.target as HTMLElement).dataset.barkatMoment as MomentKey | undefined;
-        if (k && k in MOMENTS) moment(k);
-      }),
-      { threshold: 0.35 },
-    );
-    timers.push(setTimeout(() => document.querySelectorAll("[data-barkat-moment]").forEach((el) => io.observe(el)), 800));
-    const onMoment = (e: Event) => {
-      const k = (e as CustomEvent<string>).detail as MomentKey;
-      if (k in MOMENTS) moment(k);
-    };
-    window.addEventListener(MOMENT_EVENT, onMoment);
-    return () => {
-      timers.forEach(clearTimeout);
-      io.disconnect();
-      window.removeEventListener(MOMENT_EVENT, onMoment);
-    };
+    const page: Partial<Record<string, MomentKey>> = { "/shop": "shop", "/about": "about", "/contact": "contact", "/faq": "faq", "/track": "track" };
+    const k = page[pathname];
+    if (!k) return;
+    const t = setTimeout(() => moment(k), 1200);
+    return () => clearTimeout(t);
   }, [ready, closed, hiddenRoute, pathname, moment]);
 
-  // now and then, when the visitor has been still for a while: one light-hearted line (at most three a visit,
-  // never while another line plays, never with the voice off, never in a background tab)
-  const lastActive = useRef(0);
+  // coupon applied (a discount appears)
   useEffect(() => {
-    if (!ready || silent) return;
-    lastActive.current = Date.now();
-    const seen = () => (lastActive.current = Date.now());
-    const evs = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
-    evs.forEach((e) => window.addEventListener(e, seen, { passive: true }));
-    const iv = setInterval(() => {
-      const now = Date.now();
-      const quietSince = Math.max(lastActive.current, ...Object.values(lastSaid.current).map((x) => x ?? 0));
-      let n = 0;
-      try {
-        n = Number(sessionStorage.getItem(IDLE_N) || 0);
-      } catch {}
-      if (n >= IDLE.length || document.visibilityState !== "visible" || stateRef.current.panel || busy()) return;
-      if (now - lastActive.current < 35000 || now - quietSince < 35000) return;
-      // the next idle line that isn't resting after being said
-      for (let i = n; i < IDLE.length; i++)
-        if (moment(IDLE[i], { drop: true })) {
-          try {
-            sessionStorage.setItem(IDLE_N, String(i + 1));
-          } catch {}
-          break;
-        }
-    }, 5000);
+    const un = useCart.subscribe((s, prev) => {
+      if (s.couponPercent > 0 && s.couponPercent !== prev.couponPercent) moment("coupon");
+    });
+    return un;
+  }, [moment]);
+
+  // wishlist: one item saved or removed (not a whole list loaded at sign-in)
+  useEffect(() => {
+    let armed = false;
+    const arm = () => setTimeout(() => (armed = true), 400);
+    if (useWishlist.persist?.hasHydrated()) arm();
+    const unHyd = useWishlist.persist?.onFinishHydration(arm);
+    const un = useWishlist.subscribe((s, prev) => {
+      if (!armed) return;
+      const d = s.ids.length - prev.ids.length;
+      if (d === 1) moment("wishAdd");
+      else if (d === -1) moment("wishRemove");
+    });
     return () => {
-      clearInterval(iv);
-      evs.forEach((e) => window.removeEventListener(e, seen));
+      un();
+      unHyd?.();
     };
-  }, [ready, silent, busy, moment]);
+  }, [moment]);
 
   // Esc closes the panel
   useEffect(() => {
     if (!panel) return;
-    const on = (e: KeyboardEvent) => e.key === "Escape" && setPanel(false);
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setPanel(false);
+      moment("close", { bubble: false });
+    };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [panel]);
+  }, [panel, moment]);
 
   // gentle 2.5D tilt toward the pointer (desktop only)
   useEffect(() => {
@@ -652,12 +659,12 @@ export function BarkatBuddy() {
     if (!t) return;
     setQ("");
     setChat((c) => [...c, { from: "you", text: t }]);
-    act("think", 900);
+    if (!moment("question", { bubble: false })) act("think", 900);
     setTimeout(() => {
       const viewed = viewing ? products.find((x) => x.id === viewing.productId) : undefined;
       const a = answer(t, products, lang, viewed);
       setChat((c) => [...c, { from: "uncle", text: a.text, link: a.link }]);
-      if (!moment("advice", { bubble: false })) act("thumbs", 1800);
+      act("thumbs", 1800);
     }, 600);
   };
 
@@ -672,7 +679,7 @@ export function BarkatBuddy() {
   const toggleMute = () => {
     setMuted((m) => {
       // turning the voice on: his introduction (or, if heard already, his happy line) so it is clear it works
-      if (m) setTimeout(() => moment("signature", { bubble: false }) || moment("happy", { bubble: false }), 80);
+      if (m) setTimeout(() => moment("soundOn", { bubble: false }), 80);
       return !m;
     });
   };
@@ -680,6 +687,7 @@ export function BarkatBuddy() {
     setPanel(false);
     setBubble(null);
     setMinimized(true);
+    moment("close", { bubble: false });
   };
 
   if (!ready || closed || hiddenRoute) return null;
@@ -704,7 +712,10 @@ export function BarkatBuddy() {
   const iconBtn = "grid size-7 place-items-center rounded-full text-forest-900/70 hover:bg-forest-900/10";
   const controls = (
     <div className="flex items-center gap-0.5">
-      <button type="button" onClick={() => setLang((l) => (l === "en" ? "ur" : "en"))} className="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-bold text-forest-900/80 hover:bg-forest-900/10" aria-label={lang === "en" ? "Switch to Roman Urdu" : "Switch to English"} title={lang === "en" ? "Roman Urdu" : "English"}>
+      <button type="button" onClick={() => {
+          setLang((l) => (l === "en" ? "ur" : "en"));
+          moment("language", { bubble: false });
+        }} className="flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-bold text-forest-900/80 hover:bg-forest-900/10" aria-label={lang === "en" ? "Switch to Roman Urdu" : "Switch to English"} title={lang === "en" ? "Roman Urdu" : "English"}>
         <Languages className="size-3.5" />{lang === "en" ? "UR" : "EN"}
       </button>
       <button type="button" onClick={toggleMute} className={iconBtn} aria-label={muted ? T("Awaz on karein", "Turn voice on") : T("Khamosh karein", "Mute")} aria-pressed={!muted} title={muted ? "Unmute" : "Mute"}>
@@ -791,7 +802,7 @@ export function BarkatBuddy() {
               const opening = !panel;
               setPanel(opening);
               setBubble(null);
-              if (!opening || !moment("signature", { bubble: false })) act("wave", 1600);
+              if (!moment(opening ? "open" : "close", { bubble: false })) act("wave", 1600);
             }}
             className="relative block size-[72px] md:size-[100px]"
             aria-label={T("Barkat Chacha se baat karein", "Talk to Barkat Chacha")}
@@ -879,8 +890,11 @@ export function BarkatBuddy() {
               {([["hisaab", T("Hisaab", "Total"), Calculator], ["mashwara", T("Mashwara", "Tips"), Sparkles], ["poochein", T("Poochein", "Ask"), MessageCircle]] as const).map(([k, label, Icon]) => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => {
                   setTab(k);
-                  // advice tab: his idea line with a suggestion, or his advice line
-                  if (k === "mashwara" && tab !== k) moment(rec ? "idea" : "advice", { bubble: false });
+                  // advice tab: his atta / ghee suggestion, when that is what he is suggesting
+                  if (k === "mashwara" && tab !== k) {
+                    const sv = suggestionVoice(products, lines, lang, viewed?.id);
+                    if (sv) moment(sv, { bubble: false });
+                  }
                 }} className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-bold transition", tab === k ? "bg-forest-800 text-cream-50" : "text-forest-900/70 hover:bg-forest-900/5")}>
                   <Icon className="size-3.5" />{label}
                 </button>
@@ -941,7 +955,10 @@ export function BarkatBuddy() {
                       {/* delivery calculator, with the checkout's own two rates */}
                       <div className="mt-2 grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={T("Delivery", "Delivery")}>
                         {(Object.keys(PRICING.delivery) as DeliveryKind[]).map((k) => (
-                          <button key={k} type="button" role="radio" aria-checked={delivery === k} onClick={() => setDelivery(k)} className={cn("rounded-xl border p-2 text-left text-[11px] transition", delivery === k ? "border-forest-800 bg-forest-800 text-cream-50" : "border-forest-900/15 hover:border-forest-700")}>
+                          <button key={k} type="button" role="radio" aria-checked={delivery === k} onClick={() => {
+                            if (delivery !== k) moment(k === "express" ? "express" : "standard", { bubble: false });
+                            setDelivery(k);
+                          }} className={cn("rounded-xl border p-2 text-left text-[11px] transition", delivery === k ? "border-forest-800 bg-forest-800 text-cream-50" : "border-forest-900/15 hover:border-forest-700")}>
                             <b className="block">{PRICING.deliveryLabels[k].title.replace(" Delivery", "")} · {rs(PRICING.delivery[k])}</b>
                             <span className="opacity-75">{PRICING.deliveryLabels[k].eta}</span>
                           </button>

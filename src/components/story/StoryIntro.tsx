@@ -10,7 +10,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { barkatMoment } from "@/components/layout/Barkat";
 import { ChevronDown, FastForward } from "lucide-react";
 import { getLenis } from "@/components/providers/SmoothScroll";
 import { useStore } from "@/components/providers/StoreProvider";
@@ -111,7 +110,6 @@ export function StoryIntro() {
       for (let k = 0; k < order.length && alive; k += 6) await Promise.all(order.slice(k, k + 6).map(load));
     })();
 
-    let revealed = false;
     const apply = (p: number) => {
       want = Math.round(clamp(p / VIDEO_END) * (FRAMES - 1));
       if (step === 2 && want % 2 && want !== FRAMES - 1) want -= 1;
@@ -126,10 +124,6 @@ export function StoryIntro() {
       const r = clamp((p - VIDEO_END) / 0.07);
       cv.style.filter = r > 0 ? `blur(${r * 6}px) brightness(${1 - r * 0.45})` : "";
       cv.style.transform = `scale(${1 + r * 0.06})`;
-      if (r > 0.6 && !revealed) {
-        revealed = true;
-        barkatMoment("surprise"); // the product reveal: Barkat Chacha's surprise line (he decides if it's fresh)
-      }
       if (reveal.current) {
         reveal.current.style.opacity = String(r);
         reveal.current.style.visibility = r > 0 ? "visible" : "hidden";

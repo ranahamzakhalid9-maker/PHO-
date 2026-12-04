@@ -199,3 +199,14 @@ export const quickQuestions = (lang: Lang) =>
   lang === "en"
     ? ["How much is delivery?", "Where do you deliver?", "How do I order?", "Desi ghee pack sizes?", "How do I pay?", "Where is my order?"]
     : ["Delivery kitne ki hai?", "Kahan deliver hota hai?", "Order kaise karein?", "Desi ghee ke pack size?", "Payment kaise hogi?", "Mera order kahan hai?"];
+
+/** which recorded suggestion fits the current suggestion: atta in the basket → ghee, ghee → atta, else none */
+export function suggestionVoice(products: Product[], lines: CartLine[], lang: Lang, exceptId?: string): "suggestGhee" | "suggestAtta" | null {
+  const r = recommend(products, lines, lang, exceptId);
+  if (!r) return null;
+  const hasFlour = lines.some((l) => !isGhee({ slug: l.slug, category: l.category }));
+  const hasGhee = lines.some((l) => isGhee({ slug: l.slug, category: l.category }));
+  if (hasFlour && !hasGhee && isGhee(r.product)) return "suggestGhee";
+  if (hasGhee && !hasFlour && !isGhee(r.product)) return "suggestAtta";
+  return null;
+}

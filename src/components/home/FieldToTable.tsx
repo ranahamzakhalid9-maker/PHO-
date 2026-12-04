@@ -16,7 +16,7 @@ const TILES = [
 
 export function FieldToTable() {
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-b from-sage-100 via-cream-50 to-gold-100 py-24 md:py-36" data-barkat-moment="nature" aria-labelledby="ftt-title">
+    <section className="relative isolate overflow-hidden bg-gradient-to-b from-sage-100 via-cream-50 to-gold-100 py-24 md:py-36" aria-labelledby="ftt-title">
       <div className="pointer-events-none absolute -z-10 -left-32 top-1/4 size-[420px] rounded-full bg-gold-300/40 blur-3xl" />
       <div className="container-x">
         <SectionHeading id="ftt-title" eyebrow="From field to dastarkhwan" title="Grown golden, served warm" kicker="From sunny wheat fields to the chakki to the roti on your table: this is the food we care about." />
