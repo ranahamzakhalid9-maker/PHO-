@@ -40,7 +40,19 @@ function isStorefrontProduct(d: Partial<Product>) {
  *  - Nothing is ever written automatically. Seeding happens only from /admin after explicit confirmation.
  */
 
-export function normalizeProduct(p: Partial<Product> & { id: string }): Product {
+/**
+ * The new products were first saved to the database with their first (blurry) photo paths; those files were then
+ * replaced by sharper ones under new names (-hd). Point such old paths at the sharp files, so the saved records
+ * keep working without anyone editing the database. Any other image path is left as it is.
+ */
+const HD_SLUGS = new Set(STORE_PRODUCTS.filter((p) => p.image.includes("-hd.webp")).map((p) => p.slug));
+export function hdImage(src: string | undefined): string | undefined {
+  const m = src?.match(/^\/images\/products\/([a-z0-9-]+?)(-sm)?\.webp$/);
+  return m && HD_SLUGS.has(m[1]) ? `/images/products/${m[1]}-hd${m[2] ?? ""}.webp` : src;
+}
+
+export function normalizeProduct(raw: Partial<Product> & { id: string }): Product {
+  const p = { ...raw, image: hdImage(raw.image), gallery: raw.gallery?.map((g) => hdImage(g) ?? g) };
   const legacy = STORE_PRODUCTS.find((x) => x.id === p.id || x.slug === p.slug);
   const variants = (p.variants && p.variants.length ? p.variants : legacy?.variants) ?? [];
   const first = variants[0];
@@ -86,7 +98,7 @@ export function watchAllProductsAdmin(cb: (p: Product[]) => void, onErr?: (e: Er
 export function watchCategories(cb: (c: Category[] | null) => void) {
   return onSnapshot(
     collection(db(), COL.categories),
-    (s) => cb(s.empty ? null : s.docs.map((d) => d.data() as Category).sort((a, b) => a.order - b.order)),
+    (s) => cb(s.empty ? null : s.docs.map((d) => { const c = d.data() as Category; return { ...c, image: hdImage(c.image) ?? c.image }; }).sort((a, b) => a.order - b.order)),
     () => cb(null),
   );
 }
