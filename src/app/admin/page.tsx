@@ -346,7 +346,7 @@ function useAdminSync() {
       const [{ db }, fs, catalog, sync] = await Promise.all([import("@/lib/firebase"), import("firebase/firestore"), import("@/lib/catalog"), import("@/lib/salesSync")]);
       try {
         const empty = (await fs.getDocs(fs.query(fs.collection(db(), catalog.COL.products), fs.limit(1)))).empty;
-        if (empty) { await catalog.seedFromLegacy(); if (alive) setNote("Your 6 products and 2 categories are now saved in the database."); }
+        if (empty) { await catalog.seedFromLegacy(); if (alive) setNote("Your products and categories are now saved in the database."); }
       } catch { /* ignore: shown in Products tab */ }
       unsub = fs.onSnapshot(fs.collection(db(), "orders"), async (s) => {
         if (!s.docs.some((d) => !d.data().salesSynced && sync.readyForSales(d.data().status))) return;
@@ -356,6 +356,46 @@ function useAdminSync() {
     return () => { alive = false; unsub(); };
   }, []);
   return [note, setNote] as const;
+}
+
+/** One-time step for the owner: put the new products and categories into the database (nothing existing is overwritten). */
+function CatalogUpdate() {
+  type Plan = Awaited<ReturnType<typeof import("@/lib/catalog").catalogUpdatePlan>>;
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [state, setState] = useState<"idle" | "saving" | "done" | "error">("idle");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let alive = true;
+    import("@/lib/catalog").then((c) => c.catalogUpdatePlan()).then((p) => alive && setPlan(p)).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (state === "done") return <p role="status" className="mb-4 rounded-xl bg-sage-100 p-3 text-sm text-forest-800">Done: the new products and categories are now live on the website.</p>;
+  if (!plan || (!plan.products.length && !plan.categories.length && !plan.moveGhee.length && !plan.removeGheeCategory)) return null;
+  const run = async () => {
+    setState("saving");
+    try {
+      const c = await import("@/lib/catalog");
+      await c.applyCatalogUpdate(plan);
+      setState("done");
+    } catch (e) {
+      setErr((e as Error).message);
+      setState("error");
+    }
+  };
+  return (
+    <section className="mb-6 rounded-2xl border border-gold-400 bg-gold-100/60 p-4 text-sm text-forest-900" aria-label="New products ready to add">
+      <p className="font-bold">New products are ready to add to your store</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {plan.products.length > 0 && <li>{plan.products.length} new products: {plan.products.map((p) => p.name).join(", ")}</li>}
+        {plan.categories.length > 0 && <li>New categories: {plan.categories.map((c) => c.name).join(", ")}</li>}
+        {plan.moveGhee.length > 0 && <li>Desi Ghee moves to &ldquo;Oils, Ghee &amp; Sweeteners&rdquo; (its price and sizes stay the same)</li>}
+        {plan.removeGheeCategory && <li>The old &ldquo;Organic Desi Ghee&rdquo; category is removed</li>}
+      </ul>
+      <p className="mt-2 text-xs text-muted">Your existing products, prices and orders are not changed.</p>
+      <button type="button" onClick={run} disabled={state === "saving"} className="btn btn-primary mt-3">{state === "saving" ? "Adding…" : "Add now"}</button>
+      {state === "error" && <p className="mt-2 text-destructive">Could not add: {err}</p>}
+    </section>
+  );
 }
 
 export default function AdminPage() {
@@ -393,6 +433,7 @@ export default function AdminPage() {
       </aside>
       <main className="min-w-0 p-4 md:p-10">
         {ready && <AdminSync />}
+        {ready && <CatalogUpdate />}
         <h1 className="mb-6 font-display text-3xl md:text-4xl">{TABS.find((t) => t.k === tab)?.l}</h1>
         {tab === "orders" && <OrdersBoard />}
         {tab === "overview" && <Overview go={setTab} />}

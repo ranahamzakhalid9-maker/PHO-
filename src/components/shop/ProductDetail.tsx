@@ -69,6 +69,9 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
   const can3D = has3DModel(p.slug) && webgl !== false;
   const related = products.filter((x) => x.id !== p.id).sort((a, b) => Number(b.categorySlug === p.categorySlug) - Number(a.categorySlug === p.categorySlug)).slice(0, 3);
   const outOfStock = !p.inStock || (v?.stock !== undefined && v.stock <= 0);
+  // only tabs with something to show (new products have no description yet; nothing is made up for them)
+  const tabs = TABS.filter((t) => (t.k === "description" ? !!(p.detailedDescription || p.benefits.length) : t.k === "usage" ? !!(p.howToUse || p.storageInstructions) : true));
+  const cur = tabs.some((t) => t.k === tab) ? tab : tabs[0].k;
 
   const share = async () => {
     const url = window.location.href;
@@ -114,9 +117,9 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
 
           {/* info */}
           <div>
-            <p className="eyebrow text-sage-500">{p.category} · {p.origin}</p>
+            <p className="eyebrow text-sage-500">{[p.category, p.origin].filter(Boolean).join(" · ")}</p>
             <h1 className="mt-3 font-display text-[clamp(2.4rem,5vw,4.2rem)] font-medium leading-[0.95] tracking-[-0.035em]">{p.name}</h1>
-            <p className="mt-5 text-[15px] leading-relaxed text-muted md:text-base">{p.description}</p>
+            {p.description && <p className="mt-5 text-[15px] leading-relaxed text-muted md:text-base">{p.description}</p>}
 
             <div className="mt-7 flex flex-wrap items-baseline gap-3">
               <span className="font-display text-5xl text-forest-700">{rs(price)}</span>
@@ -162,7 +165,7 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
                 { I: ShieldCheck, t: "Cash on Delivery", d: "Pay when it arrives" },
                 { I: Clock, t: "Shelf life", d: p.shelfLife },
                 { I: MapPin, t: "Origin", d: p.origin },
-              ].map(({ I, t, d }) => (
+              ].filter((x) => x.d).map(({ I, t, d }) => (
                 <li key={t} className="flex items-center gap-3 rounded-2xl bg-cream-100 p-3">
                   <I className="size-5 shrink-0 text-forest-700" />
                   <span><b className="block text-forest-900">{t}</b><span className="text-muted">{d}</span></span>
@@ -172,40 +175,43 @@ export function ProductDetail({ slug, initial }: { slug: string; initial?: Produ
 
             <div className="mt-10">
               <div className="flex gap-1 overflow-x-auto border-b border-forest-900/10" role="tablist" aria-label="Product information">
-                {TABS.map((t) => (
-                  <button key={t.k} type="button" role="tab" id={`tab-${t.k}`} aria-selected={tab === t.k} aria-controls={`panel-${t.k}`} onClick={() => setTab(t.k)} className={cn("relative whitespace-nowrap px-4 py-3 text-sm font-bold", tab === t.k ? "text-forest-900" : "text-muted hover:text-forest-800")}>
+                {tabs.map((t) => (
+                  <button key={t.k} type="button" role="tab" id={`tab-${t.k}`} aria-selected={cur === t.k} aria-controls={`panel-${t.k}`} onClick={() => setTab(t.k)} className={cn("relative whitespace-nowrap px-4 py-3 text-sm font-bold", cur === t.k ? "text-forest-900" : "text-muted hover:text-forest-800")}>
                     {t.l}
-                    {tab === t.k && <motion.span layoutId="pd-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-gold-500" />}
+                    {cur === t.k && <motion.span layoutId="pd-tab" className="absolute inset-x-2 -bottom-px h-0.5 bg-gold-500" />}
                   </button>
                 ))}
               </div>
-              <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="py-6 text-[15px] leading-relaxed text-forest-900/80">
-                {tab === "description" && (
+              <div id={`panel-${cur}`} role="tabpanel" aria-labelledby={`tab-${cur}`} className="py-6 text-[15px] leading-relaxed text-forest-900/80">
+                {cur === "description" && (
                   <>
-                    <p>{p.detailedDescription}</p>
-                    <p className="label mt-6">Key Benefits</p>
-                    <ul className="space-y-2">
-                      {p.benefits.map((b) => <li key={b} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-forest-600" />{b}</li>)}
-                    </ul>
+                    {p.detailedDescription && <p>{p.detailedDescription}</p>}
+                    {p.benefits.length > 0 && (
+                      <>
+                        <p className="label mt-6">Key Benefits</p>
+                        <ul className="space-y-2">
+                          {p.benefits.map((b) => <li key={b} className="flex gap-3"><Check className="mt-1 size-4 shrink-0 text-forest-600" />{b}</li>)}
+                        </ul>
+                      </>
+                    )}
                   </>
                 )}
-                {tab === "ingredients" && (
+                {cur === "ingredients" && (
                   <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div><dt className="label">Ingredients</dt><dd>{p.ingredients}</dd></div>
-                    <div><dt className="label">Origin</dt><dd>{p.origin}</dd></div>
-                    <div><dt className="label">Net weight options</dt><dd>{p.netWeight}</dd></div>
-                    <div><dt className="label">Shelf life</dt><dd>{p.shelfLife}</dd></div>
+                    {([["Ingredients", p.ingredients], ["Origin", p.origin], ["Net weight options", p.netWeight], ["Shelf life", p.shelfLife]] as const)
+                      .filter(([, d]) => d)
+                      .map(([t, d]) => <div key={t}><dt className="label">{t}</dt><dd>{d}</dd></div>)}
                   </dl>
                 )}
-                {tab === "usage" && (
+                {cur === "usage" && (
                   <dl className="space-y-4">
-                    <div><dt className="label">How to use</dt><dd>{p.howToUse}</dd></div>
-                    <div><dt className="label">Storage tip</dt><dd>{p.storageInstructions}</dd></div>
+                    {p.howToUse && <div><dt className="label">How to use</dt><dd>{p.howToUse}</dd></div>}
+                    {p.storageInstructions && <div><dt className="label">Storage tip</dt><dd>{p.storageInstructions}</dd></div>}
                   </dl>
                 )}
-                {tab === "delivery" && (
+                {cur === "delivery" && (
                   <div className="space-y-3">
-                    <p>{p.deliveryInfo}</p>
+                    {p.deliveryInfo && <p>{p.deliveryInfo}</p>}
                     <p>Standard delivery (3–5 business days): <b>Rs. 150</b> · Express delivery (1–2 business days): <b>Rs. 250</b>.</p>
                     <p>We only deliver in Islamabad and Rawalpindi.</p>
                   </div>

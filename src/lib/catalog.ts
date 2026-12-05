@@ -12,7 +12,7 @@ import {
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase";
-import { LEGACY_PRODUCTS } from "@/data/products";
+import { STORE_PRODUCTS } from "@/data/storeCatalog";
 import { CATEGORIES, LEGACY_COUPONS, DEFAULT_CONTENT } from "@/data/business";
 import type { Category, Coupon, Product, SiteContent } from "./types";
 
@@ -41,7 +41,7 @@ function isStorefrontProduct(d: Partial<Product>) {
  */
 
 export function normalizeProduct(p: Partial<Product> & { id: string }): Product {
-  const legacy = LEGACY_PRODUCTS.find((x) => x.id === p.id || x.slug === p.slug);
+  const legacy = STORE_PRODUCTS.find((x) => x.id === p.id || x.slug === p.slug);
   const variants = (p.variants && p.variants.length ? p.variants : legacy?.variants) ?? [];
   const first = variants[0];
   return {
@@ -132,7 +132,7 @@ export async function uploadProductImage(file: File, productId: string) {
 export async function seedFromLegacy() {
   const report: string[] = [];
   const targets: [string, { id: string; data: object }[]][] = [
-    [COL.products, LEGACY_PRODUCTS.map(({ localImage: _l, localThumb: _t, ...p }) => ({ id: p.id, data: { ...p, active: true } }))],
+    [COL.products, STORE_PRODUCTS.map(({ localImage: _l, localThumb: _t, ...p }) => ({ id: p.id, data: { ...p, active: true } }))],
     [COL.categories, CATEGORIES.map((c) => ({ id: c.slug, data: c }))],
     [COL.coupons, LEGACY_COUPONS.map((c) => ({ id: c.code, data: c }))],
   ];
@@ -161,4 +161,40 @@ export async function subscribeNewsletter(email: string) {
 
 export async function sendContactMessage(m: { name: string; phone: string; email: string; subject: string; message: string }) {
   await addDoc(collection(db(), "messages"), { ...m, createdAt: new Date().toISOString(), status: "new" });
+}
+
+// ---------- catalog update (owner's new products + categories, 2026-12-05) ----------
+const GHEE_OLD = "ghee";
+const GHEE_NEW = { category: "Oils, Ghee & Sweeteners", categorySlug: "oils-ghee-sweeteners" };
+
+export interface CatalogUpdatePlan {
+  products: Product[];
+  categories: Category[];
+  moveGhee: string[]; // product doc ids still in the old Desi Ghee category
+  removeGheeCategory: boolean;
+}
+
+/** What is still missing from the database. Read-only. Existing products are never part of it. */
+export async function catalogUpdatePlan(): Promise<CatalogUpdatePlan> {
+  const [ps, cs] = await Promise.all([getDocs(collection(db(), COL.products)), getDocs(collection(db(), COL.categories))]);
+  const ids = new Set(ps.docs.map((d) => d.id));
+  const slugs = new Set(ps.docs.map((d) => (d.data() as Product).slug));
+  const catSlugs = new Set(cs.docs.map((d) => d.id));
+  let next = Math.max(0, ...ps.docs.map((d) => Number(d.id)).filter((n) => Number.isFinite(n))) + 1;
+  const { NEW_PRODUCTS } = await import("@/data/storeCatalog");
+  const products = NEW_PRODUCTS.filter((p) => !slugs.has(p.slug)).map((p) => (ids.has(p.id) ? { ...p, id: String(next++) } : p));
+  const categories = CATEGORIES.filter((c) => !catSlugs.has(c.slug));
+  const moveGhee = ps.docs.filter((d) => (d.data() as Product).categorySlug === GHEE_OLD).map((d) => d.id);
+  return { products, categories, moveGhee, removeGheeCategory: catSlugs.has(GHEE_OLD) };
+}
+
+/** Adds the missing products and categories, moves Desi Ghee to "Oils, Ghee & Sweeteners" (category fields only) and removes the old Desi Ghee category. */
+export async function applyCatalogUpdate(plan: CatalogUpdatePlan) {
+  const b = writeBatch(db());
+  const now = new Date().toISOString();
+  plan.categories.forEach((c) => b.set(doc(db(), COL.categories, c.slug), c));
+  plan.products.forEach(({ localImage: _l, localThumb: _t, ...p }) => b.set(doc(db(), COL.products, p.id), { ...p, active: true, updatedAt: now }));
+  plan.moveGhee.forEach((id) => b.update(doc(db(), COL.products, id), { ...GHEE_NEW, updatedAt: now }));
+  if (plan.removeGheeCategory) b.delete(doc(db(), COL.categories, GHEE_OLD));
+  await b.commit();
 }

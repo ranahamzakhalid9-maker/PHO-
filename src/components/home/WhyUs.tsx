@@ -34,7 +34,7 @@ export function WhyUs() {
   const { products } = useStore();
   const root = useRef<HTMLElement>(null);
   const flourCount = products.filter((p) => p.categorySlug === "flour").length;
-  const gheeCount = products.filter((p) => p.categorySlug === "ghee").length;
+  const gheeCount = products.filter((p) => p.slug.includes("ghee")).length;
   const variantCount = products.reduce((a, p) => a + p.variants.length, 0);
 
   useGSAP(

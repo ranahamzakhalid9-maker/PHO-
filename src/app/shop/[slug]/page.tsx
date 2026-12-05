@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { LEGACY_PRODUCTS } from "@/data/products";
+import { STORE_PRODUCTS } from "@/data/storeCatalog";
 import { ProductDetail } from "@/components/shop/ProductDetail";
 
 // Static pages for the existing catalog; admin-added products render client-side from Firestore.
 export const dynamicParams = true;
 export function generateStaticParams() {
-  return LEGACY_PRODUCTS.map((p) => ({ slug: p.slug }));
+  return STORE_PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = LEGACY_PRODUCTS.find((x) => x.slug === slug);
+  const p = STORE_PRODUCTS.find((x) => x.slug === slug);
   if (!p) return { title: "Product" };
   return {
     title: `${p.name} — ${p.unitRate}`,
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = LEGACY_PRODUCTS.find((x) => x.slug === slug);
+  const p = STORE_PRODUCTS.find((x) => x.slug === slug);
   const ld = p && {
     "@context": "https://schema.org",
     "@type": "Product",

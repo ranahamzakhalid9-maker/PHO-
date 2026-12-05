@@ -49,13 +49,28 @@ export const CATEGORIES: Category[] = [
     order: 1,
   },
   {
-    slug: "ghee",
-    name: "Organic Desi Ghee",
-    label: "Organic Desi Ghee & Dairy",
-    description:
-      "100% pure traditional danedar Desi Ghee prepared from quality milk with rich aroma and golden texture.",
-    image: "/images/products/premium-desi-ghee.webp",
+    slug: "flours-grains-daals",
+    name: "Flours, Grains & Daals",
+    label: "Flours, Grains & Daals",
+    description: "Barley, gluten free, chickpea (besan), maize and millet flours, barley daliya, desi rice and daals.",
+    image: "/images/products/premium-barley-flour-jau-atta.webp",
     order: 2,
+  },
+  {
+    slug: "oils-ghee-sweeteners",
+    name: "Oils, Ghee & Sweeteners",
+    label: "Oils, Ghee & Sweeteners",
+    description: "Desi Ghee, canola oil, mustard oil and desi gurr.",
+    image: "/images/products/premium-desi-ghee.webp",
+    order: 3,
+  },
+  {
+    slug: "spices-seeds",
+    name: "Spices & Seeds",
+    label: "Spices & Seeds",
+    description: "Turmeric, red chilli, garam masala and coriander powders, alsi seed and brown sugar.",
+    image: "/images/products/premium-turmeric-powder-haldi.webp",
+    order: 4,
   },
 ];
 

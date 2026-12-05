@@ -54,7 +54,9 @@ export function Footer() {
             links: [
               { label: "All Products", href: "/shop" },
               { label: "Flour & Atta", href: "/shop?category=flour" },
-              { label: "Organic Desi Ghee", href: "/shop?category=ghee" },
+              { label: "Flours, Grains & Daals", href: "/shop?category=flours-grains-daals" },
+              { label: "Oils, Ghee & Sweeteners", href: "/shop?category=oils-ghee-sweeteners" },
+              { label: "Spices & Seeds", href: "/shop?category=spices-seeds" },
               { label: "Categories", href: "/categories" },
               { label: "Wishlist", href: "/wishlist" },
             ],

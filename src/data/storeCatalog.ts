@@ -1,0 +1,1181 @@
+// The 22 products added on 2026-12-05 from the owner's product list (names, per-kg / per-litre rates and pack sizes
+// exactly as given). Pack prices = the given rate x pack weight. Descriptions, ingredients, origin, shelf life etc. were
+// not provided, so they are left empty (and hidden on the product page) instead of being made up.
+// Images: the owner's own pack artwork, cut from the catalog screenshot they supplied.
+import type { Category, Product } from "@/lib/types";
+import { LEGACY_PRODUCTS } from "./products";
+import { CATEGORIES } from "./business";
+
+export const NEW_PRODUCTS: Product[] = [
+  {
+    "id": "7",
+    "name": "Premium Barley Flour (Jau Atta)",
+    "slug": "premium-barley-flour-jau-atta",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 400,
+    "originalPrice": 400,
+    "discountPercent": 0,
+    "unitRate": "Rs 400/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-barley-flour-jau-atta.webp",
+    "gallery": [
+      "/images/products/premium-barley-flour-jau-atta.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 400,
+        "originalPrice": 400
+      },
+      {
+        "size": "2 kg",
+        "price": 800,
+        "originalPrice": 800
+      },
+      {
+        "size": "5 kg",
+        "price": 2000,
+        "originalPrice": 2000
+      },
+      {
+        "size": "10 kg",
+        "price": 4000,
+        "originalPrice": 4000
+      }
+    ],
+    "localImage": "/images/products/premium-barley-flour-jau-atta.webp",
+    "localThumb": "/images/products/premium-barley-flour-jau-atta-sm.webp"
+  },
+  {
+    "id": "8",
+    "name": "Premium Gluten Free Flour",
+    "slug": "premium-gluten-free-flour",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 400,
+    "originalPrice": 400,
+    "discountPercent": 0,
+    "unitRate": "Rs 400/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-gluten-free-flour.webp",
+    "gallery": [
+      "/images/products/premium-gluten-free-flour.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 400,
+        "originalPrice": 400
+      },
+      {
+        "size": "2 kg",
+        "price": 800,
+        "originalPrice": 800
+      },
+      {
+        "size": "5 kg",
+        "price": 2000,
+        "originalPrice": 2000
+      },
+      {
+        "size": "10 kg",
+        "price": 4000,
+        "originalPrice": 4000
+      }
+    ],
+    "localImage": "/images/products/premium-gluten-free-flour.webp",
+    "localThumb": "/images/products/premium-gluten-free-flour-sm.webp"
+  },
+  {
+    "id": "9",
+    "name": "Premium Chickpeas Flour (Besan)",
+    "slug": "premium-chickpeas-flour-besan",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 450,
+    "originalPrice": 450,
+    "discountPercent": 0,
+    "unitRate": "Rs 450/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-chickpeas-flour-besan.webp",
+    "gallery": [
+      "/images/products/premium-chickpeas-flour-besan.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 450,
+        "originalPrice": 450
+      },
+      {
+        "size": "2 kg",
+        "price": 900,
+        "originalPrice": 900
+      },
+      {
+        "size": "5 kg",
+        "price": 2250,
+        "originalPrice": 2250
+      },
+      {
+        "size": "10 kg",
+        "price": 4500,
+        "originalPrice": 4500
+      }
+    ],
+    "localImage": "/images/products/premium-chickpeas-flour-besan.webp",
+    "localThumb": "/images/products/premium-chickpeas-flour-besan-sm.webp"
+  },
+  {
+    "id": "10",
+    "name": "Premium Barley Porridge (Daliya)",
+    "slug": "premium-barley-porridge-daliya",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 450,
+    "originalPrice": 450,
+    "discountPercent": 0,
+    "unitRate": "Rs 450/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-barley-porridge-daliya.webp",
+    "gallery": [
+      "/images/products/premium-barley-porridge-daliya.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 450,
+        "originalPrice": 450
+      },
+      {
+        "size": "2 kg",
+        "price": 900,
+        "originalPrice": 900
+      },
+      {
+        "size": "5 kg",
+        "price": 2250,
+        "originalPrice": 2250
+      },
+      {
+        "size": "10 kg",
+        "price": 4500,
+        "originalPrice": 4500
+      }
+    ],
+    "localImage": "/images/products/premium-barley-porridge-daliya.webp",
+    "localThumb": "/images/products/premium-barley-porridge-daliya-sm.webp"
+  },
+  {
+    "id": "11",
+    "name": "Premium Maize Flour (Makai Atta)",
+    "slug": "premium-maize-flour-makai-atta",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 450,
+    "originalPrice": 450,
+    "discountPercent": 0,
+    "unitRate": "Rs 450/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-maize-flour-makai-atta.webp",
+    "gallery": [
+      "/images/products/premium-maize-flour-makai-atta.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 450,
+        "originalPrice": 450
+      },
+      {
+        "size": "2 kg",
+        "price": 900,
+        "originalPrice": 900
+      },
+      {
+        "size": "5 kg",
+        "price": 2250,
+        "originalPrice": 2250
+      },
+      {
+        "size": "10 kg",
+        "price": 4500,
+        "originalPrice": 4500
+      }
+    ],
+    "localImage": "/images/products/premium-maize-flour-makai-atta.webp",
+    "localThumb": "/images/products/premium-maize-flour-makai-atta-sm.webp"
+  },
+  {
+    "id": "12",
+    "name": "Premium Millet Flour (Bajra Atta)",
+    "slug": "premium-millet-flour-bajra-atta",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 400,
+    "originalPrice": 400,
+    "discountPercent": 0,
+    "unitRate": "Rs 400/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-millet-flour-bajra-atta.webp",
+    "gallery": [
+      "/images/products/premium-millet-flour-bajra-atta.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 400,
+        "originalPrice": 400
+      },
+      {
+        "size": "2 kg",
+        "price": 800,
+        "originalPrice": 800
+      },
+      {
+        "size": "5 kg",
+        "price": 2000,
+        "originalPrice": 2000
+      },
+      {
+        "size": "10 kg",
+        "price": 4000,
+        "originalPrice": 4000
+      }
+    ],
+    "localImage": "/images/products/premium-millet-flour-bajra-atta.webp",
+    "localThumb": "/images/products/premium-millet-flour-bajra-atta-sm.webp"
+  },
+  {
+    "id": "13",
+    "name": "Premium Daal Masoor",
+    "slug": "premium-daal-masoor",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 145,
+    "originalPrice": 145,
+    "discountPercent": 0,
+    "unitRate": "Rs 290/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-daal-masoor.webp",
+    "gallery": [
+      "/images/products/premium-daal-masoor.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 145,
+        "originalPrice": 145
+      },
+      {
+        "size": "1 kg",
+        "price": 290,
+        "originalPrice": 290
+      }
+    ],
+    "localImage": "/images/products/premium-daal-masoor.webp",
+    "localThumb": "/images/products/premium-daal-masoor-sm.webp"
+  },
+  {
+    "id": "14",
+    "name": "Premium Sabat Masar",
+    "slug": "premium-sabat-masar",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 150,
+    "originalPrice": 150,
+    "discountPercent": 0,
+    "unitRate": "Rs 300/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-sabat-masar.webp",
+    "gallery": [
+      "/images/products/premium-sabat-masar.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 150,
+        "originalPrice": 150
+      },
+      {
+        "size": "1 kg",
+        "price": 300,
+        "originalPrice": 300
+      }
+    ],
+    "localImage": "/images/products/premium-sabat-masar.webp",
+    "localThumb": "/images/products/premium-sabat-masar-sm.webp"
+  },
+  {
+    "id": "15",
+    "name": "Premium Daal Chana",
+    "slug": "premium-daal-chana",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 240,
+    "originalPrice": 240,
+    "discountPercent": 0,
+    "unitRate": "Rs 480/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-daal-chana.webp",
+    "gallery": [
+      "/images/products/premium-daal-chana.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 240,
+        "originalPrice": 240
+      },
+      {
+        "size": "1 kg",
+        "price": 480,
+        "originalPrice": 480
+      }
+    ],
+    "localImage": "/images/products/premium-daal-chana.webp",
+    "localThumb": "/images/products/premium-daal-chana-sm.webp"
+  },
+  {
+    "id": "16",
+    "name": "Premium Desi Rice",
+    "slug": "premium-desi-rice",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 260,
+    "originalPrice": 260,
+    "discountPercent": 0,
+    "unitRate": "Rs 520/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-desi-rice.webp",
+    "gallery": [
+      "/images/products/premium-desi-rice.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 260,
+        "originalPrice": 260
+      },
+      {
+        "size": "1 kg",
+        "price": 520,
+        "originalPrice": 520
+      }
+    ],
+    "localImage": "/images/products/premium-desi-rice.webp",
+    "localThumb": "/images/products/premium-desi-rice-sm.webp"
+  },
+  {
+    "id": "17",
+    "name": "Premium Daal Mash",
+    "slug": "premium-daal-mash",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 280,
+    "originalPrice": 280,
+    "discountPercent": 0,
+    "unitRate": "Rs 560/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-daal-mash.webp",
+    "gallery": [
+      "/images/products/premium-daal-mash.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 280,
+        "originalPrice": 280
+      },
+      {
+        "size": "1 kg",
+        "price": 560,
+        "originalPrice": 560
+      }
+    ],
+    "localImage": "/images/products/premium-daal-mash.webp",
+    "localThumb": "/images/products/premium-daal-mash-sm.webp"
+  },
+  {
+    "id": "18",
+    "name": "Premium Daal Mong",
+    "slug": "premium-daal-mong",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 215,
+    "originalPrice": 215,
+    "discountPercent": 0,
+    "unitRate": "Rs 430/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-daal-mong.webp",
+    "gallery": [
+      "/images/products/premium-daal-mong.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 215,
+        "originalPrice": 215
+      },
+      {
+        "size": "1 kg",
+        "price": 430,
+        "originalPrice": 430
+      }
+    ],
+    "localImage": "/images/products/premium-daal-mong.webp",
+    "localThumb": "/images/products/premium-daal-mong-sm.webp"
+  },
+  {
+    "id": "19",
+    "name": "Premium Daal Mong Chilka",
+    "slug": "premium-daal-mong-chilka",
+    "category": "Flours, Grains & Daals",
+    "categorySlug": "flours-grains-daals",
+    "price": 200,
+    "originalPrice": 200,
+    "discountPercent": 0,
+    "unitRate": "Rs 400/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-daal-mong-chilka.webp",
+    "gallery": [
+      "/images/products/premium-daal-mong-chilka.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Flours, Grains & Daals"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 200,
+        "originalPrice": 200
+      },
+      {
+        "size": "1 kg",
+        "price": 400,
+        "originalPrice": 400
+      }
+    ],
+    "localImage": "/images/products/premium-daal-mong-chilka.webp",
+    "localThumb": "/images/products/premium-daal-mong-chilka-sm.webp"
+  },
+  {
+    "id": "20",
+    "name": "Premium Canola Oil",
+    "slug": "premium-canola-oil",
+    "category": "Oils, Ghee & Sweeteners",
+    "categorySlug": "oils-ghee-sweeteners",
+    "price": 849,
+    "originalPrice": 849,
+    "discountPercent": 0,
+    "unitRate": "Rs 849/Litre",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-canola-oil.webp",
+    "gallery": [
+      "/images/products/premium-canola-oil.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 litre",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Oils, Ghee & Sweeteners"
+    ],
+    "variants": [
+      {
+        "size": "1 litre",
+        "price": 849,
+        "originalPrice": 849
+      }
+    ],
+    "localImage": "/images/products/premium-canola-oil.webp",
+    "localThumb": "/images/products/premium-canola-oil-sm.webp"
+  },
+  {
+    "id": "21",
+    "name": "Premium Mustard Oil",
+    "slug": "premium-mustard-oil",
+    "category": "Oils, Ghee & Sweeteners",
+    "categorySlug": "oils-ghee-sweeteners",
+    "price": 949,
+    "originalPrice": 949,
+    "discountPercent": 0,
+    "unitRate": "Rs 949/Litre",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-mustard-oil.webp",
+    "gallery": [
+      "/images/products/premium-mustard-oil.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 litre",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Oils, Ghee & Sweeteners"
+    ],
+    "variants": [
+      {
+        "size": "1 litre",
+        "price": 949,
+        "originalPrice": 949
+      }
+    ],
+    "localImage": "/images/products/premium-mustard-oil.webp",
+    "localThumb": "/images/products/premium-mustard-oil-sm.webp"
+  },
+  {
+    "id": "22",
+    "name": "Premium Desi Gurr",
+    "slug": "premium-desi-gurr",
+    "category": "Oils, Ghee & Sweeteners",
+    "categorySlug": "oils-ghee-sweeteners",
+    "price": 450,
+    "originalPrice": 450,
+    "discountPercent": 0,
+    "unitRate": "Rs 450/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-desi-gurr.webp",
+    "gallery": [
+      "/images/products/premium-desi-gurr.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "1 kg / 2 kg / 5 kg / 10 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Oils, Ghee & Sweeteners"
+    ],
+    "variants": [
+      {
+        "size": "1 kg",
+        "price": 450,
+        "originalPrice": 450
+      },
+      {
+        "size": "2 kg",
+        "price": 900,
+        "originalPrice": 900
+      },
+      {
+        "size": "5 kg",
+        "price": 2250,
+        "originalPrice": 2250
+      },
+      {
+        "size": "10 kg",
+        "price": 4500,
+        "originalPrice": 4500
+      }
+    ],
+    "localImage": "/images/products/premium-desi-gurr.webp",
+    "localThumb": "/images/products/premium-desi-gurr-sm.webp"
+  },
+  {
+    "id": "23",
+    "name": "Premium Turmeric Powder (Haldi)",
+    "slug": "premium-turmeric-powder-haldi",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 150,
+    "originalPrice": 150,
+    "discountPercent": 0,
+    "unitRate": "Rs 1,500/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-turmeric-powder-haldi.webp",
+    "gallery": [
+      "/images/products/premium-turmeric-powder-haldi.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "100 gm / 250 gm / 500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "100 gm",
+        "price": 150,
+        "originalPrice": 150
+      },
+      {
+        "size": "250 gm",
+        "price": 375,
+        "originalPrice": 375
+      },
+      {
+        "size": "500 gm",
+        "price": 750,
+        "originalPrice": 750
+      },
+      {
+        "size": "1 kg",
+        "price": 1500,
+        "originalPrice": 1500
+      }
+    ],
+    "localImage": "/images/products/premium-turmeric-powder-haldi.webp",
+    "localThumb": "/images/products/premium-turmeric-powder-haldi-sm.webp"
+  },
+  {
+    "id": "24",
+    "name": "Premium Alsi Seed",
+    "slug": "premium-alsi-seed",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 350,
+    "originalPrice": 350,
+    "discountPercent": 0,
+    "unitRate": "Rs 3,500/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-alsi-seed.webp",
+    "gallery": [
+      "/images/products/premium-alsi-seed.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "100 gm / 250 gm / 500 gm",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "100 gm",
+        "price": 350,
+        "originalPrice": 350
+      },
+      {
+        "size": "250 gm",
+        "price": 875,
+        "originalPrice": 875
+      },
+      {
+        "size": "500 gm",
+        "price": 1750,
+        "originalPrice": 1750
+      }
+    ],
+    "localImage": "/images/products/premium-alsi-seed.webp",
+    "localThumb": "/images/products/premium-alsi-seed-sm.webp"
+  },
+  {
+    "id": "25",
+    "name": "Premium Red Chilli Powder",
+    "slug": "premium-red-chilli-powder",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 150,
+    "originalPrice": 150,
+    "discountPercent": 0,
+    "unitRate": "Rs 1,500/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-red-chilli-powder.webp",
+    "gallery": [
+      "/images/products/premium-red-chilli-powder.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "100 gm / 250 gm / 500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "100 gm",
+        "price": 150,
+        "originalPrice": 150
+      },
+      {
+        "size": "250 gm",
+        "price": 375,
+        "originalPrice": 375
+      },
+      {
+        "size": "500 gm",
+        "price": 750,
+        "originalPrice": 750
+      },
+      {
+        "size": "1 kg",
+        "price": 1500,
+        "originalPrice": 1500
+      }
+    ],
+    "localImage": "/images/products/premium-red-chilli-powder.webp",
+    "localThumb": "/images/products/premium-red-chilli-powder-sm.webp"
+  },
+  {
+    "id": "26",
+    "name": "Premium Garam Masala Powder",
+    "slug": "premium-garam-masala-powder",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 250,
+    "originalPrice": 250,
+    "discountPercent": 0,
+    "unitRate": "Rs 2,500/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-garam-masala-powder.webp",
+    "gallery": [
+      "/images/products/premium-garam-masala-powder.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "100 gm / 250 gm / 500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "100 gm",
+        "price": 250,
+        "originalPrice": 250
+      },
+      {
+        "size": "250 gm",
+        "price": 625,
+        "originalPrice": 625
+      },
+      {
+        "size": "500 gm",
+        "price": 1250,
+        "originalPrice": 1250
+      },
+      {
+        "size": "1 kg",
+        "price": 2500,
+        "originalPrice": 2500
+      }
+    ],
+    "localImage": "/images/products/premium-garam-masala-powder.webp",
+    "localThumb": "/images/products/premium-garam-masala-powder-sm.webp"
+  },
+  {
+    "id": "27",
+    "name": "Premium Coriander Powder (Dhania)",
+    "slug": "premium-coriander-powder-dhania",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 150,
+    "originalPrice": 150,
+    "discountPercent": 0,
+    "unitRate": "Rs 1,500/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-coriander-powder-dhania.webp",
+    "gallery": [
+      "/images/products/premium-coriander-powder-dhania.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "100 gm / 250 gm / 500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "100 gm",
+        "price": 150,
+        "originalPrice": 150
+      },
+      {
+        "size": "250 gm",
+        "price": 375,
+        "originalPrice": 375
+      },
+      {
+        "size": "500 gm",
+        "price": 750,
+        "originalPrice": 750
+      },
+      {
+        "size": "1 kg",
+        "price": 1500,
+        "originalPrice": 1500
+      }
+    ],
+    "localImage": "/images/products/premium-coriander-powder-dhania.webp",
+    "localThumb": "/images/products/premium-coriander-powder-dhania-sm.webp"
+  },
+  {
+    "id": "28",
+    "name": "Premium Brown Sugar",
+    "slug": "premium-brown-sugar",
+    "category": "Spices & Seeds",
+    "categorySlug": "spices-seeds",
+    "price": 240,
+    "originalPrice": 240,
+    "discountPercent": 0,
+    "unitRate": "Rs 480/Kg",
+    "rating": 0,
+    "reviewsCount": 0,
+    "image": "/images/products/premium-brown-sugar.webp",
+    "gallery": [
+      "/images/products/premium-brown-sugar.webp"
+    ],
+    "description": "",
+    "detailedDescription": "",
+    "netWeight": "500 gm / 1 kg",
+    "origin": "",
+    "inStock": true,
+    "stockStatus": "In Stock",
+    "bestseller": false,
+    "isOrganic": false,
+    "benefits": [],
+    "ingredients": "",
+    "howToUse": "",
+    "storageInstructions": "",
+    "deliveryInfo": "",
+    "shelfLife": "",
+    "tags": [
+      "Spices & Seeds"
+    ],
+    "variants": [
+      {
+        "size": "500 gm",
+        "price": 240,
+        "originalPrice": 240
+      },
+      {
+        "size": "1 kg",
+        "price": 480,
+        "originalPrice": 480
+      }
+    ],
+    "localImage": "/images/products/premium-brown-sugar.webp",
+    "localThumb": "/images/products/premium-brown-sugar-sm.webp"
+  }
+];
+
+/** The full storefront catalog: the original products (Desi Ghee now under Oils, Ghee & Sweeteners) plus the new ones. */
+export const STORE_PRODUCTS: Product[] = [
+  ...LEGACY_PRODUCTS.map((p) =>
+    p.categorySlug === "ghee" ? { ...p, category: "Oils, Ghee & Sweeteners", categorySlug: "oils-ghee-sweeteners" } : p,
+  ),
+  ...NEW_PRODUCTS,
+];
+
+export const STORE_CATEGORIES: Category[] = CATEGORIES;

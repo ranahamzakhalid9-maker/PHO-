@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ABOUT, PROCESS } from "@/data/business";
-import { LEGACY_PRODUCTS } from "@/data/products";
+import { STORE_PRODUCTS } from "@/data/storeCatalog";
 import { rs } from "@/lib/utils";
 import { StoryVideo } from "@/components/home/StoryVideo";
 
@@ -51,7 +51,7 @@ export default function AboutPage() {
         <p className="eyebrow text-sage-500">Our Products</p>
         <h2 className="mt-4 font-display text-5xl">Carefully selected staples for everyday nutrition</h2>
         <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {LEGACY_PRODUCTS.map((p) => (
+          {STORE_PRODUCTS.map((p) => (
             <li key={p.id}>
               <Link href={`/shop/${p.slug}`} className="group flex items-center gap-5 rounded-[28px] border border-forest-900/10 bg-white p-4 hover:shadow-lg">
                 <span className="relative size-24 shrink-0 overflow-hidden rounded-2xl"><Image src={p.localThumb ?? p.image} alt="" fill sizes="96px" className="object-cover transition-transform duration-700 group-hover:scale-110" /></span>

@@ -75,7 +75,10 @@ export function selectionQuote(p: Product, variantIndex: number, qty: number, li
 }
 
 /* ---------------------------------------------------------------- suggestions */
-const isGhee = (p: { slug: string; category?: string }) => p.slug.includes("ghee") || (p.category ?? "").toLowerCase().includes("ghee");
+// by product, not category: "Oils, Ghee & Sweeteners" also holds oils and gurr
+const isGhee = (p: { slug: string }) => p.slug.includes("ghee");
+// atta: the wheat / multigrain flours and the other attas (barley, maize, millet, gluten free)
+const isAtta = (p: { slug: string }) => /wheat-flour|multigrain|atta|gluten-free-flour/.test(p.slug);
 
 /** One product from the real inventory that isn't in the basket yet. */
 export function recommend(products: Product[], lines: CartLine[], lang: Lang, exceptId?: string): { product: Product; why: string } | null {
@@ -83,14 +86,14 @@ export function recommend(products: Product[], lines: CartLine[], lang: Lang, ex
   const inCart = new Set(lines.map((l) => l.productId));
   const avail = live.filter((p) => !inCart.has(p.id) && p.id !== exceptId);
   if (!avail.length) return null;
-  const hasFlour = lines.some((l) => !isGhee({ slug: l.slug, category: l.category }));
-  const hasGhee = lines.some((l) => isGhee({ slug: l.slug, category: l.category }));
+  const hasFlour = lines.some((l) => isAtta(l));
+  const hasGhee = lines.some((l) => isGhee(l));
   if (hasFlour && !hasGhee) {
     const g = avail.find((p) => isGhee(p));
     if (g) return { product: g, why: L(lang, "Atta to le liya, saath mein desi ghee bhi dekh lein?", "You have atta, would you like to look at our desi ghee too?") };
   }
   if (hasGhee && !hasFlour) {
-    const f = avail.find((p) => !isGhee(p) && p.bestseller) ?? avail.find((p) => !isGhee(p));
+    const f = avail.find((p) => isAtta(p) && p.bestseller) ?? avail.find((p) => isAtta(p));
     if (f) return { product: f, why: L(lang, "Ghee to le liya, ab roti ke liye taaza atta bhi ho jaye?", "You have ghee, how about fresh atta for your rotis?") };
   }
   const best = avail.find((p) => p.bestseller) ?? avail[0];
@@ -120,6 +123,28 @@ const has = (q: string, ...w: string[]) => w.some((x) => q.includes(x));
 function findProduct(q: string, products: Product[]): Product | undefined {
   const rules: [string[], (p: Product) => boolean][] = [
     [["ghee", "ghi", "گھی"], (p) => isGhee(p)],
+    [["brown sugar", "shakkar"], (p) => p.slug.includes("brown-sugar")],
+    [["besan", "chickpea"], (p) => p.slug.includes("besan")],
+    [["daliya", "dalia", "porridge"], (p) => p.slug.includes("daliya")],
+    [["jau", "barley"], (p) => p.slug.includes("jau-atta")],
+    [["makai", "maize", "corn"], (p) => p.slug.includes("makai")],
+    [["bajra", "millet"], (p) => p.slug.includes("bajra")],
+    [["gluten"], (p) => p.slug.includes("gluten")],
+    [["mong chilka", "moong chilka"], (p) => p.slug.includes("mong-chilka")],
+    [["mong", "moong"], (p) => p.slug === "premium-daal-mong"],
+    [["sabat masar", "sabut masoor"], (p) => p.slug.includes("sabat-masar")],
+    [["masoor"], (p) => p.slug.includes("daal-masoor")],
+    [["chana"], (p) => p.slug.includes("daal-chana")],
+    [["mash", "maash", "urad"], (p) => p.slug.includes("daal-mash")],
+    [["rice", "chawal"], (p) => p.slug.includes("rice")],
+    [["canola"], (p) => p.slug.includes("canola")],
+    [["mustard", "sarson"], (p) => p.slug.includes("mustard")],
+    [["gurr", "gur ", "gurh"], (p) => p.slug.includes("gurr")],
+    [["haldi", "turmeric"], (p) => p.slug.includes("turmeric")],
+    [["alsi", "flax"], (p) => p.slug.includes("alsi")],
+    [["mirch", "chilli", "chili"], (p) => p.slug.includes("chilli")],
+    [["garam masala"], (p) => p.slug.includes("garam-masala")],
+    [["dhania", "coriander"], (p) => p.slug.includes("coriander")],
     [["multigrain", "multi grain", "multi"], (p) => p.slug.includes("multigrain")],
     [["stone", "chakki", "pathar", "patthar"], (p) => p.slug.includes("stone")],
     [["brown", "mixed", "mix"], (p) => p.slug.includes("brown")],
@@ -204,9 +229,9 @@ export const quickQuestions = (lang: Lang) =>
 export function suggestionVoice(products: Product[], lines: CartLine[], lang: Lang, exceptId?: string): "suggestGhee" | "suggestAtta" | null {
   const r = recommend(products, lines, lang, exceptId);
   if (!r) return null;
-  const hasFlour = lines.some((l) => !isGhee({ slug: l.slug, category: l.category }));
-  const hasGhee = lines.some((l) => isGhee({ slug: l.slug, category: l.category }));
+  const hasFlour = lines.some((l) => isAtta(l));
+  const hasGhee = lines.some((l) => isGhee(l));
   if (hasFlour && !hasGhee && isGhee(r.product)) return "suggestGhee";
-  if (hasGhee && !hasFlour && !isGhee(r.product)) return "suggestAtta";
+  if (hasGhee && !hasFlour && isAtta(r.product)) return "suggestAtta";
   return null;
 }

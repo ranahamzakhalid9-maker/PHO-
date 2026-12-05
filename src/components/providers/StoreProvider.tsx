@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { LEGACY_PRODUCTS } from "@/data/products";
+import { STORE_PRODUCTS } from "@/data/storeCatalog";
 import { CATEGORIES, DEFAULT_CONTENT, LEGACY_COUPONS } from "@/data/business";
 import type { Category, Coupon, Product, SiteContent } from "@/lib/types";
 
@@ -13,7 +13,7 @@ interface StoreCtx {
 }
 
 const Ctx = createContext<StoreCtx>({
-  products: LEGACY_PRODUCTS,
+  products: STORE_PRODUCTS,
   categories: CATEGORIES,
   coupons: LEGACY_COUPONS,
   content: DEFAULT_CONTENT,
@@ -47,7 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      products: products ?? LEGACY_PRODUCTS,
+      products: products ?? STORE_PRODUCTS,
       categories: categories ?? CATEGORIES,
       coupons: coupons ?? LEGACY_COUPONS,
       content: content ?? DEFAULT_CONTENT,

@@ -170,8 +170,9 @@ export function StoryIntro() {
 
   if (mode === "off") return null;
 
-  // the six products, straight from the live catalog (ghee last, in the middle of the line-up on desktop)
-  const lineup = [...products].sort((a, b) => Number(a.slug.includes("ghee")) - Number(b.slug.includes("ghee"))).slice(0, 6);
+  // the original six products, straight from the live catalog: the chakki flours, then desi ghee last
+  const ghee = products.find((p) => p.slug.includes("ghee"));
+  const lineup = [...products.filter((p) => p.categorySlug === "flour").slice(0, ghee ? 5 : 6), ...(ghee ? [ghee] : [])];
 
   return (
     <section
