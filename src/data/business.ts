@@ -53,7 +53,7 @@ export const CATEGORIES: Category[] = [
     name: "Flours, Grains & Daals",
     label: "Flours, Grains & Daals",
     description: "Barley, gluten free, chickpea (besan), maize and millet flours, barley daliya, desi rice and daals.",
-    image: "/images/products/premium-barley-flour-jau-atta-hd.webp",
+    image: "/images/products/premium-barley-flour-jau-atta-v2.webp",
     order: 2,
   },
   {
@@ -69,7 +69,7 @@ export const CATEGORIES: Category[] = [
     name: "Spices & Seeds",
     label: "Spices & Seeds",
     description: "Turmeric, red chilli, garam masala and coriander powders, alsi seed and brown sugar.",
-    image: "/images/products/premium-turmeric-powder-haldi-hd.webp",
+    image: "/images/products/premium-turmeric-powder-haldi-v2.webp",
     order: 4,
   },
 ];

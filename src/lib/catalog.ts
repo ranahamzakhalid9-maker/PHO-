@@ -41,14 +41,20 @@ function isStorefrontProduct(d: Partial<Product>) {
  */
 
 /**
- * The new products were first saved to the database with their first (blurry) photo paths; those files were then
- * replaced by sharper ones under new names (-hd). Point such old paths at the sharp files, so the saved records
- * keep working without anyone editing the database. Any other image path is left as it is.
+ * Product pictures were replaced with sharper files under new names (-hd, then -v2), so no cached copy of an older
+ * file is served. Database records may still hold an older local path: map it to the newest file for that product,
+ * without anyone editing the database. Any other image path is left as it is.
  */
-const HD_SLUGS = new Set(STORE_PRODUCTS.filter((p) => p.image.includes("-hd.webp")).map((p) => p.slug));
+const IMG_VERSION = new Map(
+  STORE_PRODUCTS.flatMap((p) => {
+    const m = p.image.match(/^\/images\/products\/(.+?)(-hd|-v2)\.webp$/);
+    return m ? [[m[1], m[2]] as const] : [];
+  }),
+);
 export function hdImage(src: string | undefined): string | undefined {
-  const m = src?.match(/^\/images\/products\/([a-z0-9-]+?)(-sm)?\.webp$/);
-  return m && HD_SLUGS.has(m[1]) ? `/images/products/${m[1]}-hd${m[2] ?? ""}.webp` : src;
+  const m = src?.match(/^\/images\/products\/([a-z0-9-]+?)(-hd|-v2)?(-sm)?\.webp$/);
+  const v = m && IMG_VERSION.get(m[1]);
+  return v ? `/images/products/${m![1]}${v}${m![3] ?? ""}.webp` : src;
 }
 
 export function normalizeProduct(raw: Partial<Product> & { id: string }): Product {
