@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { STORE_PRODUCTS } from "@/data/storeCatalog";
+import { NEW_PRODUCTS, STORE_PRODUCTS } from "@/data/storeCatalog";
 import { CATEGORIES, DEFAULT_CONTENT, LEGACY_COUPONS } from "@/data/business";
 import type { Category, Coupon, Product, SiteContent } from "@/lib/types";
 
@@ -45,16 +45,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(
-    () => ({
-      products: products ?? STORE_PRODUCTS,
-      categories: categories ?? CATEGORIES,
+  const value = useMemo(() => {
+    // Until the owner presses "Add now" in /admin, the database still holds only the original catalog. Then the new
+    // products come from the code (so they don't vanish a second after the page loads) and Desi Ghee is shown in its
+    // new category. Once they are in the database, the database alone decides (edits and removals there win).
+    const pending = !!products && !NEW_PRODUCTS.some((n) => products.some((p) => p.slug === n.slug));
+    const shownProducts = products
+      ? pending
+        ? [...products.map((p) => (p.categorySlug === "ghee" ? { ...p, category: "Oils, Ghee & Sweeteners", categorySlug: "oils-ghee-sweeteners" } : p)), ...NEW_PRODUCTS]
+        : products
+      : STORE_PRODUCTS;
+    const catsPending = !!categories && !categories.some((c) => c.slug === "spices-seeds");
+    return {
+      products: shownProducts,
+      categories: categories && !catsPending ? categories : CATEGORIES,
       coupons: coupons ?? LEGACY_COUPONS,
       content: content ?? DEFAULT_CONTENT,
       live: !!products,
-    }),
-    [products, categories, coupons, content],
-  );
+    };
+  }, [products, categories, coupons, content]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

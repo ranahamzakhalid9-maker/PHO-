@@ -1,7 +1,7 @@
 // The 22 products added on 2026-12-05 from the owner's product list (names, per-kg / per-litre rates and pack sizes
 // exactly as given). Pack prices = the given rate x pack weight. Descriptions, ingredients, origin, shelf life etc. were
 // not provided, so they are left empty (and hidden on the product page) instead of being made up.
-// Images: the owner's own pack artwork, cut from the catalog screenshot they supplied.
+// Images: the owner's own pack artwork (second, sharper sheet), cut out and upscaled 4x (4xNomosWebPhoto ESRGAN).
 import type { Category, Product } from "@/lib/types";
 import { LEGACY_PRODUCTS } from "./products";
 import { CATEGORIES } from "./business";
@@ -19,9 +19,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 400/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-barley-flour-jau-atta.webp",
+    "image": "/images/products/premium-barley-flour-jau-atta-hd.webp",
     "gallery": [
-      "/images/products/premium-barley-flour-jau-atta.webp"
+      "/images/products/premium-barley-flour-jau-atta-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -62,8 +62,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4000
       }
     ],
-    "localImage": "/images/products/premium-barley-flour-jau-atta.webp",
-    "localThumb": "/images/products/premium-barley-flour-jau-atta-sm.webp"
+    "localImage": "/images/products/premium-barley-flour-jau-atta-hd.webp",
+    "localThumb": "/images/products/premium-barley-flour-jau-atta-hd-sm.webp"
   },
   {
     "id": "8",
@@ -77,9 +77,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 400/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-gluten-free-flour.webp",
+    "image": "/images/products/premium-gluten-free-flour-hd.webp",
     "gallery": [
-      "/images/products/premium-gluten-free-flour.webp"
+      "/images/products/premium-gluten-free-flour-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -120,8 +120,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4000
       }
     ],
-    "localImage": "/images/products/premium-gluten-free-flour.webp",
-    "localThumb": "/images/products/premium-gluten-free-flour-sm.webp"
+    "localImage": "/images/products/premium-gluten-free-flour-hd.webp",
+    "localThumb": "/images/products/premium-gluten-free-flour-hd-sm.webp"
   },
   {
     "id": "9",
@@ -135,9 +135,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 450/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-chickpeas-flour-besan.webp",
+    "image": "/images/products/premium-chickpeas-flour-besan-hd.webp",
     "gallery": [
-      "/images/products/premium-chickpeas-flour-besan.webp"
+      "/images/products/premium-chickpeas-flour-besan-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -178,8 +178,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4500
       }
     ],
-    "localImage": "/images/products/premium-chickpeas-flour-besan.webp",
-    "localThumb": "/images/products/premium-chickpeas-flour-besan-sm.webp"
+    "localImage": "/images/products/premium-chickpeas-flour-besan-hd.webp",
+    "localThumb": "/images/products/premium-chickpeas-flour-besan-hd-sm.webp"
   },
   {
     "id": "10",
@@ -193,9 +193,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 450/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-barley-porridge-daliya.webp",
+    "image": "/images/products/premium-barley-porridge-daliya-hd.webp",
     "gallery": [
-      "/images/products/premium-barley-porridge-daliya.webp"
+      "/images/products/premium-barley-porridge-daliya-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -236,8 +236,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4500
       }
     ],
-    "localImage": "/images/products/premium-barley-porridge-daliya.webp",
-    "localThumb": "/images/products/premium-barley-porridge-daliya-sm.webp"
+    "localImage": "/images/products/premium-barley-porridge-daliya-hd.webp",
+    "localThumb": "/images/products/premium-barley-porridge-daliya-hd-sm.webp"
   },
   {
     "id": "11",
@@ -251,9 +251,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 450/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-maize-flour-makai-atta.webp",
+    "image": "/images/products/premium-maize-flour-makai-atta-hd.webp",
     "gallery": [
-      "/images/products/premium-maize-flour-makai-atta.webp"
+      "/images/products/premium-maize-flour-makai-atta-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -294,8 +294,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4500
       }
     ],
-    "localImage": "/images/products/premium-maize-flour-makai-atta.webp",
-    "localThumb": "/images/products/premium-maize-flour-makai-atta-sm.webp"
+    "localImage": "/images/products/premium-maize-flour-makai-atta-hd.webp",
+    "localThumb": "/images/products/premium-maize-flour-makai-atta-hd-sm.webp"
   },
   {
     "id": "12",
@@ -309,9 +309,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 400/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-millet-flour-bajra-atta.webp",
+    "image": "/images/products/premium-millet-flour-bajra-atta-hd.webp",
     "gallery": [
-      "/images/products/premium-millet-flour-bajra-atta.webp"
+      "/images/products/premium-millet-flour-bajra-atta-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -352,8 +352,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4000
       }
     ],
-    "localImage": "/images/products/premium-millet-flour-bajra-atta.webp",
-    "localThumb": "/images/products/premium-millet-flour-bajra-atta-sm.webp"
+    "localImage": "/images/products/premium-millet-flour-bajra-atta-hd.webp",
+    "localThumb": "/images/products/premium-millet-flour-bajra-atta-hd-sm.webp"
   },
   {
     "id": "13",
@@ -367,9 +367,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 290/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-daal-masoor.webp",
+    "image": "/images/products/premium-daal-masoor-hd.webp",
     "gallery": [
-      "/images/products/premium-daal-masoor.webp"
+      "/images/products/premium-daal-masoor-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -400,8 +400,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 290
       }
     ],
-    "localImage": "/images/products/premium-daal-masoor.webp",
-    "localThumb": "/images/products/premium-daal-masoor-sm.webp"
+    "localImage": "/images/products/premium-daal-masoor-hd.webp",
+    "localThumb": "/images/products/premium-daal-masoor-hd-sm.webp"
   },
   {
     "id": "14",
@@ -415,9 +415,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 300/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-sabat-masar.webp",
+    "image": "/images/products/premium-sabat-masar-hd.webp",
     "gallery": [
-      "/images/products/premium-sabat-masar.webp"
+      "/images/products/premium-sabat-masar-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -448,8 +448,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 300
       }
     ],
-    "localImage": "/images/products/premium-sabat-masar.webp",
-    "localThumb": "/images/products/premium-sabat-masar-sm.webp"
+    "localImage": "/images/products/premium-sabat-masar-hd.webp",
+    "localThumb": "/images/products/premium-sabat-masar-hd-sm.webp"
   },
   {
     "id": "15",
@@ -463,9 +463,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 480/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-daal-chana.webp",
+    "image": "/images/products/premium-daal-chana-hd.webp",
     "gallery": [
-      "/images/products/premium-daal-chana.webp"
+      "/images/products/premium-daal-chana-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -496,8 +496,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 480
       }
     ],
-    "localImage": "/images/products/premium-daal-chana.webp",
-    "localThumb": "/images/products/premium-daal-chana-sm.webp"
+    "localImage": "/images/products/premium-daal-chana-hd.webp",
+    "localThumb": "/images/products/premium-daal-chana-hd-sm.webp"
   },
   {
     "id": "16",
@@ -511,9 +511,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 520/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-desi-rice.webp",
+    "image": "/images/products/premium-desi-rice-hd.webp",
     "gallery": [
-      "/images/products/premium-desi-rice.webp"
+      "/images/products/premium-desi-rice-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -544,8 +544,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 520
       }
     ],
-    "localImage": "/images/products/premium-desi-rice.webp",
-    "localThumb": "/images/products/premium-desi-rice-sm.webp"
+    "localImage": "/images/products/premium-desi-rice-hd.webp",
+    "localThumb": "/images/products/premium-desi-rice-hd-sm.webp"
   },
   {
     "id": "17",
@@ -559,9 +559,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 560/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-daal-mash.webp",
+    "image": "/images/products/premium-daal-mash-hd.webp",
     "gallery": [
-      "/images/products/premium-daal-mash.webp"
+      "/images/products/premium-daal-mash-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -592,8 +592,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 560
       }
     ],
-    "localImage": "/images/products/premium-daal-mash.webp",
-    "localThumb": "/images/products/premium-daal-mash-sm.webp"
+    "localImage": "/images/products/premium-daal-mash-hd.webp",
+    "localThumb": "/images/products/premium-daal-mash-hd-sm.webp"
   },
   {
     "id": "18",
@@ -607,9 +607,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 430/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-daal-mong.webp",
+    "image": "/images/products/premium-daal-mong-hd.webp",
     "gallery": [
-      "/images/products/premium-daal-mong.webp"
+      "/images/products/premium-daal-mong-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -640,8 +640,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 430
       }
     ],
-    "localImage": "/images/products/premium-daal-mong.webp",
-    "localThumb": "/images/products/premium-daal-mong-sm.webp"
+    "localImage": "/images/products/premium-daal-mong-hd.webp",
+    "localThumb": "/images/products/premium-daal-mong-hd-sm.webp"
   },
   {
     "id": "19",
@@ -655,9 +655,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 400/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-daal-mong-chilka.webp",
+    "image": "/images/products/premium-daal-mong-chilka-hd.webp",
     "gallery": [
-      "/images/products/premium-daal-mong-chilka.webp"
+      "/images/products/premium-daal-mong-chilka-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -688,8 +688,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 400
       }
     ],
-    "localImage": "/images/products/premium-daal-mong-chilka.webp",
-    "localThumb": "/images/products/premium-daal-mong-chilka-sm.webp"
+    "localImage": "/images/products/premium-daal-mong-chilka-hd.webp",
+    "localThumb": "/images/products/premium-daal-mong-chilka-hd-sm.webp"
   },
   {
     "id": "20",
@@ -703,9 +703,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 849/Litre",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-canola-oil.webp",
+    "image": "/images/products/premium-canola-oil-hd.webp",
     "gallery": [
-      "/images/products/premium-canola-oil.webp"
+      "/images/products/premium-canola-oil-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -731,8 +731,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 849
       }
     ],
-    "localImage": "/images/products/premium-canola-oil.webp",
-    "localThumb": "/images/products/premium-canola-oil-sm.webp"
+    "localImage": "/images/products/premium-canola-oil-hd.webp",
+    "localThumb": "/images/products/premium-canola-oil-hd-sm.webp"
   },
   {
     "id": "21",
@@ -746,9 +746,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 949/Litre",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-mustard-oil.webp",
+    "image": "/images/products/premium-mustard-oil-hd.webp",
     "gallery": [
-      "/images/products/premium-mustard-oil.webp"
+      "/images/products/premium-mustard-oil-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -774,8 +774,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 949
       }
     ],
-    "localImage": "/images/products/premium-mustard-oil.webp",
-    "localThumb": "/images/products/premium-mustard-oil-sm.webp"
+    "localImage": "/images/products/premium-mustard-oil-hd.webp",
+    "localThumb": "/images/products/premium-mustard-oil-hd-sm.webp"
   },
   {
     "id": "22",
@@ -789,9 +789,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 450/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-desi-gurr.webp",
+    "image": "/images/products/premium-desi-gurr-hd.webp",
     "gallery": [
-      "/images/products/premium-desi-gurr.webp"
+      "/images/products/premium-desi-gurr-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -832,8 +832,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 4500
       }
     ],
-    "localImage": "/images/products/premium-desi-gurr.webp",
-    "localThumb": "/images/products/premium-desi-gurr-sm.webp"
+    "localImage": "/images/products/premium-desi-gurr-hd.webp",
+    "localThumb": "/images/products/premium-desi-gurr-hd-sm.webp"
   },
   {
     "id": "23",
@@ -847,9 +847,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 1,500/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-turmeric-powder-haldi.webp",
+    "image": "/images/products/premium-turmeric-powder-haldi-hd.webp",
     "gallery": [
-      "/images/products/premium-turmeric-powder-haldi.webp"
+      "/images/products/premium-turmeric-powder-haldi-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -890,8 +890,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 1500
       }
     ],
-    "localImage": "/images/products/premium-turmeric-powder-haldi.webp",
-    "localThumb": "/images/products/premium-turmeric-powder-haldi-sm.webp"
+    "localImage": "/images/products/premium-turmeric-powder-haldi-hd.webp",
+    "localThumb": "/images/products/premium-turmeric-powder-haldi-hd-sm.webp"
   },
   {
     "id": "24",
@@ -905,9 +905,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 3,500/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-alsi-seed.webp",
+    "image": "/images/products/premium-alsi-seed-hd.webp",
     "gallery": [
-      "/images/products/premium-alsi-seed.webp"
+      "/images/products/premium-alsi-seed-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -943,8 +943,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 1750
       }
     ],
-    "localImage": "/images/products/premium-alsi-seed.webp",
-    "localThumb": "/images/products/premium-alsi-seed-sm.webp"
+    "localImage": "/images/products/premium-alsi-seed-hd.webp",
+    "localThumb": "/images/products/premium-alsi-seed-hd-sm.webp"
   },
   {
     "id": "25",
@@ -958,9 +958,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 1,500/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-red-chilli-powder.webp",
+    "image": "/images/products/premium-red-chilli-powder-hd.webp",
     "gallery": [
-      "/images/products/premium-red-chilli-powder.webp"
+      "/images/products/premium-red-chilli-powder-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -1001,8 +1001,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 1500
       }
     ],
-    "localImage": "/images/products/premium-red-chilli-powder.webp",
-    "localThumb": "/images/products/premium-red-chilli-powder-sm.webp"
+    "localImage": "/images/products/premium-red-chilli-powder-hd.webp",
+    "localThumb": "/images/products/premium-red-chilli-powder-hd-sm.webp"
   },
   {
     "id": "26",
@@ -1016,9 +1016,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 2,500/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-garam-masala-powder.webp",
+    "image": "/images/products/premium-garam-masala-powder-hd.webp",
     "gallery": [
-      "/images/products/premium-garam-masala-powder.webp"
+      "/images/products/premium-garam-masala-powder-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -1059,8 +1059,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 2500
       }
     ],
-    "localImage": "/images/products/premium-garam-masala-powder.webp",
-    "localThumb": "/images/products/premium-garam-masala-powder-sm.webp"
+    "localImage": "/images/products/premium-garam-masala-powder-hd.webp",
+    "localThumb": "/images/products/premium-garam-masala-powder-hd-sm.webp"
   },
   {
     "id": "27",
@@ -1074,9 +1074,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 1,500/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-coriander-powder-dhania.webp",
+    "image": "/images/products/premium-coriander-powder-dhania-hd.webp",
     "gallery": [
-      "/images/products/premium-coriander-powder-dhania.webp"
+      "/images/products/premium-coriander-powder-dhania-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -1117,8 +1117,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 1500
       }
     ],
-    "localImage": "/images/products/premium-coriander-powder-dhania.webp",
-    "localThumb": "/images/products/premium-coriander-powder-dhania-sm.webp"
+    "localImage": "/images/products/premium-coriander-powder-dhania-hd.webp",
+    "localThumb": "/images/products/premium-coriander-powder-dhania-hd-sm.webp"
   },
   {
     "id": "28",
@@ -1132,9 +1132,9 @@ export const NEW_PRODUCTS: Product[] = [
     "unitRate": "Rs 480/Kg",
     "rating": 0,
     "reviewsCount": 0,
-    "image": "/images/products/premium-brown-sugar.webp",
+    "image": "/images/products/premium-brown-sugar-hd.webp",
     "gallery": [
-      "/images/products/premium-brown-sugar.webp"
+      "/images/products/premium-brown-sugar-hd.webp"
     ],
     "description": "",
     "detailedDescription": "",
@@ -1165,8 +1165,8 @@ export const NEW_PRODUCTS: Product[] = [
         "originalPrice": 480
       }
     ],
-    "localImage": "/images/products/premium-brown-sugar.webp",
-    "localThumb": "/images/products/premium-brown-sugar-sm.webp"
+    "localImage": "/images/products/premium-brown-sugar-hd.webp",
+    "localThumb": "/images/products/premium-brown-sugar-hd-sm.webp"
   }
 ];
 
